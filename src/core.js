@@ -177,12 +177,15 @@ function learn(i) {
     a[0] +
     '</h2><p>' +
     a[3] +
-    '</p><div id=feedback>' +
+    '</p>' +
+    btn('Step-by-step walkthrough', 'walk(' + i + ')', 'primary') +
+    '<div id=feedback>' +
     note('Your turn', 'Answer the quick check, then try a guided deal.') +
     '</div></div></div>'
   scrollTo(0, 0)
 }
 function testAnswer(ok) {
+  if (ok) tableCue('success')
   if (ok) {
     data.lessons[id] = true
     save()
@@ -363,6 +366,7 @@ function finish(win, msg) {
   let t = (data.stats[id] ??= { n: 0, w: 0 })
   t.n++
   if (win) t.w++
+  if (win) tableCue('success')
 }
 function act(x, y) {
   if (g.end) return

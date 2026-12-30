@@ -28,8 +28,12 @@ for (const folder of ['', 'classics']) {
     await writeFile(join(out, name), bytes)
     const size = gzipSync(bytes).length
     all += size
-    if (!folder && !['solo.js', 'social.js', 'tricks.js', 'labs.js'].includes(name)) initial += size
+    if (
+      !folder &&
+      !['solo.js', 'social.js', 'tricks.js', 'labs.js', 'audio.js', 'walk.js'].includes(name)
+    )
+      initial += size
   }
 }
 console.log('Gzip bytes (individual files)', { initial, all })
-if (initial > 18000 || all > 48000) throw new Error('Exceeded static asset budget')
+if (initial > 20000 || all > 56000) throw new Error('Exceeded static asset budget')

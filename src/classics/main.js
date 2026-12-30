@@ -355,6 +355,7 @@ function showLesson() {
       '</h2><p>' +
       l[1] +
       '</p>' +
+      btn('Step-by-step walkthrough', 'walk(' + academyId + ')', 'outline') +
       note(right ? 'Well played' : msg ? 'Try again' : 'Your turn', msg || l[3]) +
       (!right && k !== 3 && l[5]
         ? l[5].map((x, i) => btn(x, 'answer(' + i + ')', 'choice outline')).join('')

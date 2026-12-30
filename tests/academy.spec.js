@@ -47,9 +47,9 @@ test('stock draw and undo survive entering a game', async ({ page }) => {
   await button(tile, 'Resume').click()
   await expect(page.locator('.felt')).toContainText('24 left')
 })
-for (const width of [390, 1280]) {
+for (const width of [390, 820, 1440]) {
   test('all 30 tables and tutorials open at ' + width + 'px', async ({ page }) => {
-    test.setTimeout(150000)
+    test.setTimeout(240000)
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.setViewportSize({ width, height: 850 })
@@ -68,9 +68,49 @@ for (const width of [390, 1280]) {
           await page.evaluate(() => document.documentElement.scrollWidth),
           name,
         ).toBeLessThanOrEqual(width + 1)
+        if (mode === 'Learn') {
+          await button(page, 'Step-by-step walkthrough').click()
+          const dialog = page.locator('dialog[open]')
+          await expect(dialog).toBeVisible()
+          const frames = await dialog.evaluate((d) => {
+            const result = []
+            for (let i = 0; i < 4; i++) {
+              result.push([
+                d.querySelector('.eyebrow').textContent,
+                d.scrollWidth <= d.clientWidth + 1,
+                d.querySelector('p').textContent.length > 30,
+              ])
+              d.querySelector('#next').click()
+            }
+            return result
+          })
+          expect(frames, name).toEqual(
+            [1, 2, 3, 4].map((i) => ['Worked example · Step ' + i + ' of 4', true, true]),
+          )
+          await expect(dialog).toHaveCount(0)
+        }
         expect(errors, name).toEqual([])
         await page.goto('/')
       }
     }
   })
 }
+test('opt-in effects load once, mute persists and movement can be reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const sound = button(page, 'Sound effects')
+  await expect(sound).toHaveAttribute('aria-pressed', 'false')
+  const audio = page.waitForResponse((r) => r.url().endsWith('/audio.js'), { timeout: 4000 })
+  await sound.click()
+  expect((await audio).ok()).toBeTruthy()
+  await button(page, 'Start lesson').click()
+  expect(
+    await page
+      .locator('.card')
+      .evaluateAll((cards) => cards.flatMap((c) => c.getAnimations()).length),
+  ).toBe(0)
+  await page.reload()
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+  await sound.click()
+  await page.reload()
+  await expect(sound).toHaveAttribute('aria-pressed', 'false')
+})

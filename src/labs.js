@@ -166,6 +166,7 @@ function answerLab(j) {
   if (answered) return
   answered = true
   if (j === q.ans) {
+    tableCue('success')
     data.labs[lab] = (data.labs[lab] || 0) + 1
     save()
   }
