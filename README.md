@@ -1,5 +1,7 @@
 ![Stonepath Card Academy — 30 games, 30 walkthroughs, 4 skill labs](docs/academy.svg)
 
+[**Play Stonepath on GitHub Pages**](https://dreamywizard2502.github.io/StonePath_Card_Academy/)
+
 Learn a game with a worked hand, answer a rules question, then play a deal in your browser. Start with **Blackjack** for card values, **Whist** for following suit or **Klondike** for a solo challenge.
 
 ## First deal
@@ -50,7 +52,7 @@ The check runs formatting, rule tests, a production build and Chromium tests. Pr
 | `npm run bench`    | Measure library filtering on the current build          |
 | `npm run format`   | Format the source and tests                             |
 
-[GitHub Actions](https://github.com/DreamyWizard2502/StonePath_Card_Academy/actions) runs checks on pushes to main and pull requests. Successful runs retain a static build for seven days. Deployment is separate.
+[GitHub Actions](https://github.com/DreamyWizard2502/StonePath_Card_Academy/actions) runs checks on pushes to main and pull requests. Successful runs retain a static build for seven days. GitHub Pages publishes the committed static files from main. Run `npm run pages` after editing the application and commit the refreshed homepage and `docs/` files with the change. The two entry points share one production build under `docs/app/`.
 
 ## Inside the project
 
