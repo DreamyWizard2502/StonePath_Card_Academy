@@ -1,0 +1,26 @@
+{
+  "name": "stonepath-card-academy",
+  "version": "1.0.0",
+  "description": "Learn 30 card games and practice probability with a local-first browser app.",
+  "scripts": {
+    "dev": "node scripts/serve.js src",
+    "build": "node scripts/build.js",
+    "preview": "node scripts/serve.js dist",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "check": "prettier --check . && npm test && npm run build && npm run test:e2e",
+    "bench": "node scripts/bench.js"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "esbuild": "0.25.12",
+    "prettier": "3.6.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}

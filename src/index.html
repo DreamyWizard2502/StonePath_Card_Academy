@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta name="theme-color" content="#154c40" /><meta
+    name="description"
+    content="Learn card games with guided hands, solo challenges and interactive probability drills."
+  /><link rel="icon" href="icon.svg" /><title>Stonepath Card Academy</title
+  ><link rel="stylesheet" href="style.css" />
+  <body>
+    <header>
+      <div class="wrap bar">
+        <button class="brand" onclick="library()">
+          <svg width="41" height="46" viewBox="0 0 48 52" fill="#17493e">
+            <rect x="5" y="7" width="27" height="37" rx="4" transform="rotate(-17 18 26)" />
+            <g transform="rotate(8 29 26)">
+              <rect x="15" y="6" width="29" height="40" rx="4" stroke="#f8f6ef" stroke-width="2" />
+              <path d="M29 14L38 26L29 38L20 26Z" fill="#edd09c" />
+              <path d="M29 19L33 26L29 33L25 26Z" />
+            </g></svg
+          ><span>Stonepath<small>Card Academy</small></span>
+        </button>
+        <nav id="tabs"></nav>
+      </div>
+    </header>
+    <div role="status" class="wrap note" id="storage-notice" hidden>
+      Storage unavailable. Progress will only last until you leave this page.
+    </div>
+    <main class="wrap" id="app"></main>
+    <dialog id="modal"></dialog>
+    <script src="deck.js"></script>
+    <script src="art.js"></script>
+    <script src="catalog.js"></script>
+    <script src="core.js"></script>
+    <script>
+      library()
+    </script>
+  </body>
+</html>
