@@ -41,6 +41,7 @@ async function drag(page, from, to, touch) {
 }
 const spots = (page) =>
   page.evaluate(() => {
+    while (id === 11 && !freecellThink(20));
     const h = hintFor()
     return [h.from, h.to].map((k) => k && '[onclick="act(' + k + ')"]')
   })
@@ -134,6 +135,7 @@ test('every hint points at something on the table', async ({ page }) => {
     // Follow the hints for a while. Each one must name a control that exists and changes the game.
     const trail = await page.evaluate(async () => {
       for (let n = 0; n < 40 && !g.end; n++) {
+        while (id === 11 && !freecellThink(20));
         const h = hintFor()
         if (!h.from) return h.text ? 'ok' : 'silent'
         const from = [h.from].flat().map(spot)
@@ -179,4 +181,11 @@ test('drag at the classic tables', async ({ page }) => {
     await drag(page, '.hand button.card[onclick]', table)
     expect(await page.evaluate(() => g.h[0].length)).toBe(before - 1)
   }
+})
+
+test('the FreeCell hint button thinks, then points at a move', async ({ page }) => {
+  await open(page, 11)
+  await page.getByRole('button', { name: 'Hint', exact: true }).click()
+  await expect(page.locator('.hinted')).toHaveCount(2, { timeout: 10000 })
+  await expect(page.locator('#toast')).toHaveClass(/show/)
 })

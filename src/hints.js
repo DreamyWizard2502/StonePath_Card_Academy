@@ -96,6 +96,7 @@ function klondikeHint() {
 }
 
 // --- FreeCell: best-first search. Later hints follow the line already found.
+// Deals that defeat one ordering often fall to another, so three searches take turns.
 let line = new Map()
 const freecellKey = (s) =>
   s.a
@@ -107,26 +108,30 @@ const freecellKey = (s) =>
     .filter((c) => c != null)
     .sort((x, y) => x - y)
     .join()
-function freecellSearch(budget = 350) {
-  const stop = performance.now() + budget,
-    buckets = [],
+const tactics = [
+  [1, 1, 2, 2, 2],
+  [2, 1, 1, 3, 1],
+  [1, 2, 3, 1, 3],
+]
+function freecellTactic([lower, loose, buried, home, held]) {
+  const buckets = [],
     seen = new Set()
   const cost = (s) => {
     let n = 0
     for (const h of s.a) {
       for (let i = 0; i < h.length; i++) {
         const c = h[i]
-        // Cards sitting on a lower card of their own kind must move before it can leave.
+        // Cards sitting on a lower card must move before it can leave.
         for (let j = 0; j < i; j++)
           if (R(h[j]) < R(c)) {
-            n += 1
+            n += lower
             break
           }
-        if (i && !(R(h[i - 1]) === R(c) + 1 && red(h[i - 1]) !== red(c))) n += 1
-        if (R(c) === s.f[S(c)] + 1) n += (h.length - 1 - i) * 2
+        if (i && !(R(h[i - 1]) === R(c) + 1 && red(h[i - 1]) !== red(c))) n += loose
+        if (R(c) === s.f[S(c)] + 1) n += (h.length - 1 - i) * buried
       }
     }
-    return n + (52 - sum(s.f)) * 2 + s.cells.filter((c) => c != null).length * 2
+    return n + (52 - sum(s.f)) * home + s.cells.filter((c) => c != null).length * held
   }
   const add = (s) => {
     const key = freecellKey(s)
@@ -136,10 +141,11 @@ function freecellSearch(budget = 350) {
     ;(buckets[n] ??= []).push(s)
   }
   add({ a: g.a.map((h) => [...h]), cells: [...g.cells], f: [...g.f], depth: 0 })
-  while (performance.now() < stop) {
+  // One call examines one position. It returns a path, null while looking, or false when lost.
+  return () => {
     let i = 0
     while (i < buckets.length && !buckets[i]?.length) i++
-    if (i >= buckets.length) return null
+    if (i >= buckets.length) return false
     const s = buckets[i].pop()
     if (sum(s.f) === 52) {
       const path = []
@@ -183,7 +189,7 @@ function freecellSearch(budget = 350) {
     )
     if (home) {
       go(home[0], home[1], 20 + S(last(home[2])))
-      continue
+      return null
     }
     for (const [x, end, h] of sources) {
       const top = last(h)
@@ -211,18 +217,33 @@ function freecellSearch(budget = 350) {
         y--
       }
     }
+    return null
   }
-  return null
 }
-function freecellHint(quick) {
-  let key = freecellKey(g)
-  if (!line.has(key) && !quick) {
-    const path = freecellSearch()
-    if (path) {
-      line = new Map()
-      for (const n of path) line.set(freecellKey(n.parent), n.move)
+let search = {}
+// Think for a few milliseconds and keep the work for the next call.
+function freecellThink(ms) {
+  const key = freecellKey(g),
+    stop = performance.now() + ms
+  if (line.has(key)) return true
+  if (search.key !== key) search = { key, turn: 0, spent: 0, runs: tactics.map(freecellTactic) }
+  if (search.done) return true
+  do {
+    for (let n = 0; n < 40; n++) {
+      const path = search.runs[search.turn]()
+      if (path === null) continue
+      search = { key, done: true, lost: !path }
+      line = new Map((path || []).map((s) => [freecellKey(s.parent), s.move]))
+      return true
     }
-  }
+    search.turn = (search.turn + 1) % tactics.length
+  } while (performance.now() < stop)
+  search.spent += ms
+  if (search.spent > 6000) search = { key, done: true }
+  return !!search.done
+}
+function freecellHint() {
+  let key = freecellKey(g)
   let move = line.get(key)
   // Columns may be numbered differently from the search, so check before trusting a stored move.
   if (move && !soloFits(...move)) move = null
@@ -243,19 +264,20 @@ function freecellHint(quick) {
       to: place(to),
     }
   }
+  if (search.key === key && search.lost)
+    return { text: 'This position can no longer be won. Undo a few moves and try another way.' }
+  // Without a proven line, suggest only moves that cannot go in circles.
   for (let [x, y] of [
     ...g.a.map((h, i) => [i, h.length - 1]),
     ...g.cells.map((c, i) => [10 + i, 0]),
   ]) {
     let c = (stackAt(x) || [])[y]
-    if (c == null) continue
-    for (let to of [20 + S(c), ...arr(8).filter((i) => g.a[i].length)])
-      if (soloFits(x, y, to))
-        return {
-          text: `Try ${face(c)} ${to >= 20 ? 'on its suit pile' : 'onto ' + face(last(g.a[to]))}.`,
-          from: x + ',' + y,
-          to: place(to),
-        }
+    if (c != null && soloFits(x, y, 20 + S(c)))
+      return {
+        text: `Send ${face(c)} up to the ${suits[S(c)]} pile.`,
+        from: x + ',' + y,
+        to: 20 + S(c) + ',0',
+      }
   }
   return {
     text: g.cells.includes(null)
@@ -660,14 +682,14 @@ function trickHint() {
     to: mySlot,
   }
 }
-function hintFor(quick) {
+function hintFor() {
   if (g.end) return null
   if (engineName(id) === 'tricks') return trickHint()
   return {
     0: blackjackHint,
     2: meldHint,
     3: klondikeHint,
-    11: () => freecellHint(quick),
+    11: freecellHint,
     12: pyramidHint,
     13: chainHint,
     14: acesHint,
@@ -691,8 +713,18 @@ function hintFor(quick) {
     29: shedHint,
   }[id]()
 }
-const coachText = () => (engineName(id) === 'solo' ? hintFor(true)?.text : '')
+const coachText = () => (engineName(id) === 'solo' ? hintFor()?.text : '')
 function giveHint(auto) {
+  // Hard FreeCell deals take a moment. Work in short slices so the table stays responsive.
+  if (id === 11 && !g.end && !freecellThink(12)) {
+    const key = search.key
+    if (search.spent > 250) motion.toast('Thinking it through…', true)
+    setTimeout(() => {
+      if (id === 11 && document.querySelector('[data-live] .top') && freecellKey(g) === key)
+        giveHint(auto)
+    })
+    return
+  }
   const h = hintFor()
   if (!h) return
   motion.hint({
