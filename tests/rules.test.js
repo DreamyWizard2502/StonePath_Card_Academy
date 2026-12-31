@@ -102,6 +102,10 @@ test('FreeCell hints are legal and lead to a win', () => {
     g = { d: shuffle(arr(52)), sel: [], a: [], b: [], t: [], msg: '' }
     solo('init')
     for (let n = 0; n < 400 && !g.end; n++) {
+      if (canFinish()) {
+        sendHome()
+        continue
+      }
       while (!freecellThink(20));
       const h = hintFor()
       if (!h.to) return h.text
@@ -140,4 +144,38 @@ test('a FreeCell run needs enough open space to move', () => {
   )
   assert.equal(fits([null, null, 9, 9]), true)
   assert.equal(fits([null, 9, 9, 9]), false)
+})
+
+test('a solitaire offers to finish only when the win is certain, and then always wins', () => {
+  const run = rules(
+    ['deck', 'solo'],
+    `(game) => {
+      id = game
+      // Deal the rest of a won game: columns in descending order, some cards already home.
+      const n = id === 3 ? 7 : 8
+      g = { f: [3, 1, 4, 2], cells: [null, null, null, null], d: [], b: [], sel: [] }
+      g = { ...g, a: arr(n).map(() => []), down: arr(n).map(() => 0) }
+      const left = shuffle(arr(52).filter((c) => R(c) > g.f[S(c)]))
+      if (id === 3) {
+        g.d = left.splice(0, 9)
+        g.b = left.splice(0, 4)
+      } else g.cells = [left.pop(), null, left.pop(), null]
+      left.sort((x, y) => R(y) - R(x)).forEach((c) => pick(g.a).push(c))
+      const open = canFinish()
+      // A king blocks only when it lands on a lower card, not on an empty column or a king.
+      const buried = g.a.find((h) => h.length && R(last(h)) < R(12))
+      if (id === 3) g.down[0] = 1
+      else buried.push(12)
+      const blocked = canFinish()
+      if (id === 3) g.down[0] = 0
+      else buried.pop()
+      let moves = 0
+      while (canFinish() && moves++ < 60) sendHome()
+      return [open, blocked, g.end, moves].join()
+    }`,
+    {},
+    'let id, g; const finish = () => (g.end = true);',
+  )
+  for (let i = 0; i < 50; i++)
+    for (const game of [3, 11]) assert.equal(run(game), 'true,false,true,42')
 })

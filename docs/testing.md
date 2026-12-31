@@ -26,8 +26,8 @@ The build sums gzip sizes of individual assets and stops above 21,000 bytes for 
 
 | Measurement                     | Original app | Expanded academy |
 | ------------------------------- | -----------: | ---------------: |
-| Initial assets, gzip bytes      |       29,504 |           20,362 |
-| All assets, gzip bytes          |       50,147 |           76,564 |
+| Initial assets, gzip bytes      |       29,504 |           20,529 |
+| All assets, gzip bytes          |       50,147 |           77,010 |
 | Elements on opening the library |        2,571 |              591 |
 | Median filter sequence, ms      |         25.1 |              0.2 |
 

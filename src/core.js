@@ -353,19 +353,42 @@ function finish(win, msg) {
 }
 // Undo steps through moves. Picking up or putting down a card is not a move.
 const position = () => JSON.stringify({ ...g, sel: [], msg: '' })
+// Play out a won solitaire. Any other move, undo, new deal or page stops it where it is.
+let finishing
+function autoFinish() {
+  clearTimeout(finishing)
+  if (!canFinish()) return
+  g.sel = []
+  g.msg = ''
+  undo.push(position())
+  const game = g,
+    page = navigation
+  function step() {
+    if (g !== game || navigation !== page || !canFinish()) return
+    sendHome()
+    paint()
+    finishing = setTimeout(step, 105)
+  }
+  step()
+}
 function act(x, y) {
   if (g.end) return
+  clearTimeout(finishing)
   info = ''
-  const before = position()
+  const before = position(),
+    ready = engineName(id) === 'solo' && canFinish()
   engine()('play', x, y)
   if (position() !== before) {
     undo.push(before)
     if (undo.length > 200) undo.shift()
   }
   paint()
+  if (!ready && engineName(id) === 'solo' && canFinish())
+    motion.toast('Everything is in order. Press Finish the game and the cards go home.')
 }
 function back() {
   if (!undo.length) return
+  clearTimeout(finishing)
   g = JSON.parse(undo.pop())
   info = ''
   paint()

@@ -17,7 +17,7 @@ npm run dev
 
 Open [localhost on port 4173](http://127.0.0.1:4173). Choose **Learn** on any game. The first lesson begins with card basics: suits, ranks and the words players use. Then it covers the goal, a turn, scoring and a good habit, with cards to tap along the way. **Play** opens a shuffled deal.
 
-Drag cards to move them, or tap a card and then a pile. In Klondike and FreeCell a double tap sends a card home. **Hint** shows a good move and says why. After a minute without a tap or a move, a hint appears by itself.
+Drag cards to move them, or tap a card and then a pile. In Klondike and FreeCell a double tap sends a card home, and **Finish the game** appears once the win is certain. **Hint** shows a good move and says why. After a minute without a tap or a move, a hint appears by itself.
 
 The speaker button enables card sounds, a hint chime and success cues. Sound starts off. Motion follows the reduced-motion setting on your device. Every decision can be made with sound off.
 
