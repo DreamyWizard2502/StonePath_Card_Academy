@@ -76,7 +76,12 @@ function klondikeMoves() {
   }
   return moves.sort((m, n) => n.score - m.score)
 }
+const wonHint = {
+  text: 'Everything is in order, so this one is won. Let the cards finish themselves.',
+  from: '.finish',
+}
 function klondikeHint() {
+  if (canFinish()) return wonHint
   let { a, b, d, f } = g,
     m = klondikeMoves()[0]
   if (m) return { text: m.text, from: m.x + ',' + (m.x === 9 ? 0 : m.y), to: place(m.to) }
@@ -243,6 +248,7 @@ function freecellThink(ms) {
   return !!search.done
 }
 function freecellHint() {
+  if (canFinish()) return wonHint
   let key = freecellKey(g)
   let move = line.get(key)
   // Columns may be numbered differently from the search, so check before trusting a stored move.
@@ -716,7 +722,7 @@ function hintFor() {
 const coachText = () => (engineName(id) === 'solo' ? hintFor()?.text : '')
 function giveHint(auto) {
   // Hard FreeCell deals take a moment. Work in short slices so the table stays responsive.
-  if (id === 11 && !g.end && !freecellThink(12)) {
+  if (id === 11 && !g.end && !canFinish() && !freecellThink(12)) {
     const key = search.key
     if (search.spent > 250) motion.toast('Thinking it through…', true)
     setTimeout(() => {

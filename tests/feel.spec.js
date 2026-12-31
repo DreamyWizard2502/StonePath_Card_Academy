@@ -189,3 +189,50 @@ test('the FreeCell hint button thinks, then points at a move', async ({ page }) 
   await expect(page.locator('.hinted')).toHaveCount(2, { timeout: 10000 })
   await expect(page.locator('#toast')).toHaveClass(/show/)
 })
+
+test('Finish the game appears when the win is certain and can be undone midway', async ({
+  page,
+}) => {
+  for (const i of [3, 11]) {
+    await open(page, i)
+    const finish = page.getByRole('button', { name: 'Finish the game' })
+    await expect(finish).toHaveCount(0)
+    // One move away from order: a jack rests on a ten until it moves to the queen.
+    await page.evaluate(() => {
+      const columns = id === 3 ? 7 : 8
+      g.f = [9, 9, 9, 9]
+      g.cells = [null, null, null, null]
+      g.d = []
+      g.b = []
+      g.down = arr(columns).map(() => 0)
+      g.a = arr(columns).map(() => [])
+      g.a[0] = [12, 24, 10]
+      g.a[1] = [38, 50, 36]
+      g.a[2] = [25, 11, 23]
+      g.a[3] = [51, 37]
+      g.a[4] = [9, 49]
+      g.a[5] = [22, 35, 48]
+      undo = []
+      paint()
+    })
+    await expect(finish).toHaveCount(0)
+    await page.getByRole('button', { name: 'J♠', exact: true }).click()
+    await page.getByRole('button', { name: 'Q♥', exact: true }).click()
+    await expect(finish).toBeVisible()
+    await expect(page.locator('#toast')).toContainText('Everything is in order')
+    const before = await page.evaluate(() => position())
+    await finish.click()
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await page.waitForTimeout(350)
+    expect(await page.evaluate(() => position())).toBe(before)
+    // Leaving partway must not pull the player back to the table.
+    await finish.click()
+    await page.getByRole('button', { name: '← Library' }).click()
+    await page.waitForTimeout(350)
+    await expect(page.locator('#grid')).toBeVisible()
+    await page.evaluate((i) => enter(i), i)
+    await finish.click()
+    await expect(page.getByText('You win', { exact: true })).toBeVisible()
+    await expect(page.getByText('Foundations · 52 / 52')).toBeVisible()
+  }
+})

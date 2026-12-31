@@ -39,6 +39,26 @@ function soloFits(x, y, to) {
   }
   return over == null ? !kl || R(c) === 13 : R(over) === R(c) + 1 && red(over) !== red(c)
 }
+// Nothing is hidden and no card sits on a lower one, so the lowest card left can always go home.
+function canFinish() {
+  return (
+    [3, 11].includes(id) &&
+    !g.end &&
+    g.down.every((n) => !n) &&
+    g.a.every((h) => h.every((c, i) => !i || R(h[i - 1]) >= R(c)))
+  )
+}
+// Send the next card home. The Klondike stock can be recycled forever, so any card in it is free.
+function sendHome() {
+  let free = [...g.a.map(last), ...g.cells, ...g.d, ...g.b].filter(
+      (c) => c != null && g.f[S(c)] + 1 === R(c),
+    ),
+    c = best(free, (c) => -R(c))
+  for (let stack of [...g.a, g.d, g.b]) remove(stack, c)
+  g.cells = g.cells.map((v) => (v === c ? null : v))
+  g.f[S(c)]++
+  if (sum(g.f) === 52) finish(true, 'All four suits are complete.')
+}
 function solo(mode, x, y) {
   let d = g.d,
     a = g.a,
@@ -302,7 +322,15 @@ function solo(mode, x, y) {
       kl
         ? 'Drag cards where you want them, or tap a card and then a pile. Double-tap sends a card home.'
         : 'Drag cards where you want them, or tap a card and then a pile. The four left slots hold one card each.',
-      kl ? action(d.length ? 'Draw' : 'Recycle', -1, 'primary', !d.length && !b.length) : '',
+      (canFinish() ? btn('Finish the game', 'autoFinish()', 'primary finish') : '') +
+        (kl
+          ? action(
+              d.length ? 'Draw' : 'Recycle',
+              -1,
+              canFinish() ? 'outline' : 'primary',
+              !d.length && !b.length,
+            )
+          : ''),
       'Start foundations with aces. ' +
         (kl
           ? 'Expose hidden cards before drawing.'
