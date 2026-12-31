@@ -1,0 +1,280 @@
+import { test, expect } from '@playwright/test'
+import { seeded } from './seeded.js'
+// How the tables feel: dragging, undo, double taps, hints and the quiet minute.
+async function open(page, i) {
+  await page.addInitScript(seeded)
+  await page.goto('/')
+  await page.evaluate((i) => enter(i), i)
+  await page.locator('[data-live]').waitFor()
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+}
+async function drag(page, from, to, touch) {
+  const [a, b] = await page.evaluate(
+    (pair) =>
+      pair.map((q, i) => {
+        const el = document.querySelector(q),
+          r = el.getBoundingClientRect()
+        return i ? [r.x + r.width / 2, r.y + r.height / 2] : [r.x + 9, r.y + 9]
+      }),
+    [from, to],
+  )
+  const cdp = touch && (await page.context().newCDPSession(page))
+  const send = (type, x, y) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+    })
+  const at = (i) => [a[0] + ((b[0] - a[0]) * i) / 10, a[1] + ((b[1] - a[1]) * i) / 10]
+  if (touch) await send('touchStart', ...a)
+  else {
+    await page.mouse.move(...a)
+    await page.mouse.down()
+  }
+  for (let i = 1; i <= 10; i++)
+    await (touch ? send('touchMove', ...at(i)) : page.mouse.move(...at(i)))
+  if (touch) await send('touchEnd')
+  else await page.mouse.up()
+  await page.waitForTimeout(80)
+}
+const spots = (page) =>
+  page.evaluate(() => {
+    while (id === 11 && !freecellThink(20));
+    const h = hintFor()
+    return [h.from, h.to].map((k) => k && '[onclick="act(' + k + ')"]')
+  })
+for (const [name, touch, viewport] of [
+  ['mouse', false, { width: 1440, height: 900 }],
+  ['touch', true, { width: 390, height: 844 }],
+]) {
+  test.describe(name, () => {
+    test.use({ viewport, hasTouch: touch, isMobile: touch })
+    test('drag solitaire cards, reject a bad drop and undo by whole moves', async ({ page }) => {
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      for (const i of [3, 11]) {
+        await open(page, i)
+        const start = await page.evaluate(() => position())
+        for (let n = 1; n <= 3; n++) {
+          const [from, to] = await spots(page)
+          await drag(page, from, to, touch)
+          expect(await page.evaluate(() => undo.length)).toBe(n)
+        }
+        const before = await page.evaluate(() => position())
+        await drag(page, '.pile:last-child .card:last-child', '.felt > .cap', touch)
+        expect(await page.evaluate(() => position())).toBe(before)
+        await expect(page.locator('.lifted, .drop, .lift')).toHaveCount(0)
+        for (let n = 0; n < 3; n++) await page.getByRole('button', { name: 'Undo' }).click()
+        expect(await page.evaluate(() => position())).toBe(start)
+      }
+      expect(errors).toEqual([])
+    })
+    test('drag a card from hand to table', async ({ page }) => {
+      for (const i of [6, 23, 24, 25, 26, 27, 29]) {
+        await open(page, i)
+        const before = await page.evaluate(() => position())
+        await drag(page, 'button.card[onclick]', '[data-drop]', touch)
+        expect(await page.evaluate(() => position()), 'game ' + i).not.toBe(before)
+      }
+    })
+  })
+}
+test('a lifted card stays solid under the pointer', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, 11)
+  const box = await page.locator('.pile .card').last().boundingBox()
+  await page.mouse.move(box.x + 20, box.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(box.x - 150, box.y - 90, { steps: 6 })
+  const lifted = page.locator('.lifted')
+  await expect(lifted).toHaveCount(1)
+  expect(await lifted.evaluate((c) => getComputedStyle(c).backgroundImage)).toContain('gradient')
+  await page.keyboard.press('Escape')
+  await expect(lifted).toHaveCount(0)
+  await page.mouse.up()
+})
+test('a double tap sends a card home', async ({ page }) => {
+  await open(page, 3)
+  await page.getByRole('button', { name: 'A♠', exact: true }).dblclick()
+  await expect(page.getByText('Foundations · 1 / 52')).toBeVisible()
+})
+test('a quiet minute brings one hint, and activity restarts the wait', async ({ page }) => {
+  await page.clock.install()
+  await open(page, 3)
+  const toast = page.locator('#toast')
+  await page.clock.runFor(50000)
+  await page.keyboard.press('Shift')
+  await page.clock.runFor(50000)
+  await expect(toast).not.toHaveClass(/show/)
+  await page.clock.runFor(11000)
+  await expect(toast).toHaveClass(/show/)
+  await expect(toast).toContainText('Need a nudge?')
+  await expect(page.locator('.hinted')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Draw', exact: true }).click()
+  await expect(toast).not.toHaveClass(/show/)
+  await expect(page.locator('.hinted')).toHaveCount(0)
+})
+test('the quiet minute also works at the classic tables', async ({ page }) => {
+  await page.addInitScript(seeded)
+  await page.clock.install()
+  await page.goto('/sets/cards/classics/index.html?game=1&mode=play')
+  await page.clock.runFor(4000)
+  await page.clock.runFor(61000)
+  await expect(page.locator('#toast')).toHaveClass(/show/)
+  await expect(page.locator('.hinted').first()).toBeVisible()
+})
+test('every hint points at something on the table', async ({ page }) => {
+  await page.addInitScript(seeded)
+  await page.goto('/')
+  for (let i = 0; i < 30; i++) {
+    if ([1, 4, 5].includes(i)) continue
+    await page.evaluate((i) => enter(i), i)
+    await page.waitForFunction((i) => id === i && document.querySelector('[data-live]'), i)
+    // Follow the hints for a while. Each one must name a control that exists and changes the game.
+    const trail = await page.evaluate(async () => {
+      for (let n = 0; n < 40 && !g.end; n++) {
+        while (id === 11 && !freecellThink(20));
+        const h = hintFor()
+        if (!h.from) return h.text ? 'ok' : 'silent'
+        const from = [h.from].flat().map(spot)
+        if (from.some((el) => !el)) return 'missing ' + JSON.stringify(h)
+        if (h.to && !spot(h.to)) return 'missing target ' + JSON.stringify(h)
+        const before = JSON.stringify(g)
+        if (from[0].onclick) from[0].onclick()
+        else spot(h.to).onclick()
+        if (h.to && !g.end && g.sel.length && spot(h.to)?.onclick) spot(h.to).onclick()
+        if (JSON.stringify(g) === before) return 'no effect ' + JSON.stringify(h)
+      }
+      return 'ok'
+    })
+    expect(trail, 'game ' + i).toBe('ok')
+  }
+})
+test('a dimmed card explains itself', async ({ page }) => {
+  await open(page, 6)
+  await page
+    .locator('.hand .card[aria-disabled]')
+    .first()
+    .click({ position: { x: 8, y: 8 }, force: true })
+  await expect(page.locator('#toast')).toContainText(
+    /so you must play one|always starts the first trick/,
+  )
+})
+test('drag at the classic tables', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.addInitScript(seeded)
+  for (const [game, table] of [
+    [1, '.table'],
+    [2, '.duel'],
+  ]) {
+    await page.goto('/sets/cards/classics/index.html?game=' + game + '&mode=play')
+    if (game === 2) {
+      await page.getByRole('button', { name: 'Suggest' }).click()
+      await page.getByRole('button', { name: 'Exchange', exact: true }).click()
+      await page.getByRole('button', { name: 'Start tricks' }).click()
+    }
+    await page.locator('[data-live~="drag"]').waitFor()
+    await page.waitForTimeout(400)
+    const before = await page.evaluate(() => g.h[0].length)
+    await drag(page, '.hand button.card[onclick]', table)
+    expect(await page.evaluate(() => g.h[0].length)).toBe(before - 1)
+  }
+})
+
+test('the FreeCell hint button thinks, then points at a move', async ({ page }) => {
+  await open(page, 11)
+  await page.getByRole('button', { name: 'Hint', exact: true }).click()
+  await expect(page.locator('.hinted')).toHaveCount(2, { timeout: 10000 })
+  await expect(page.locator('#toast')).toHaveClass(/show/)
+})
+
+test('Finish the game appears when the win is certain and can be undone midway', async ({
+  page,
+}) => {
+  for (const i of [3, 11]) {
+    await open(page, i)
+    const finish = page.getByRole('button', { name: 'Finish the game' })
+    await expect(finish).toHaveCount(0)
+    // One move away from order: a jack rests on a ten until it moves to the queen.
+    await page.evaluate(() => {
+      const columns = id === 3 ? 7 : 8
+      g.f = [9, 9, 9, 9]
+      g.cells = [null, null, null, null]
+      g.d = []
+      g.b = []
+      g.down = arr(columns).map(() => 0)
+      g.a = arr(columns).map(() => [])
+      g.a[0] = [12, 24, 10]
+      g.a[1] = [38, 50, 36]
+      g.a[2] = [25, 11, 23]
+      g.a[3] = [51, 37]
+      g.a[4] = [9, 49]
+      g.a[5] = [22, 35, 48]
+      undo = []
+      paint()
+    })
+    await expect(finish).toHaveCount(0)
+    await page.getByRole('button', { name: 'J♠', exact: true }).click()
+    await page.getByRole('button', { name: 'Q♥', exact: true }).click()
+    await expect(finish).toBeVisible()
+    await expect(page.locator('#toast')).toContainText('Everything is in order')
+    const before = await page.evaluate(() => position())
+    await finish.click()
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await page.waitForTimeout(350)
+    expect(await page.evaluate(() => position())).toBe(before)
+    // Leaving partway must not pull the player back to the table.
+    await finish.click()
+    await page.getByRole('button', { name: '← Library' }).click()
+    await page.waitForTimeout(350)
+    await expect(page.locator('#grid')).toBeVisible()
+    await page.evaluate((i) => enter(i), i)
+    await finish.click()
+    await expect(page.getByText('You win', { exact: true })).toBeVisible()
+    await expect(page.getByText('Foundations · 52 / 52')).toBeVisible()
+  }
+})
+
+for (const [name, touch, viewport] of [
+  ['mouse', false, { width: 1280, height: 850 }],
+  ['touch', true, { width: 390, height: 844 }],
+])
+  test.describe(name + ' at the new tables', () => {
+    test.use({ viewport, hasTouch: touch, isMobile: touch })
+    test('pieces can be dragged where the hint points', async ({ page }) => {
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      // Chess, checkers, dominoes, backgammon, marble solitaire and Chinese checkers.
+      for (const i of [400, 403, 100, 300, 1201, 1202]) {
+        await open(page, i)
+        await expect
+          .poll(() => page.evaluate(() => !g.auto && document.getAnimations().length === 0))
+          .toBe(true)
+        const roll = page.getByRole('button', { name: /^Roll/ })
+        if (await roll.count()) await roll.first().click()
+        await expect
+          .poll(() => page.evaluate(() => !g.auto && document.getAnimations().length === 0))
+          .toBe(true)
+        const [from, to, before] = await page.evaluate(() => {
+          while (help().thinking?.());
+          const h = help().hint()
+          const mark = (key, name) => {
+            const el = spot(key)
+            el?.setAttribute('data-test', name)
+            return el ? `[data-test="${name}"]` : null
+          }
+          return [
+            mark([h.from].flat()[0], 'from'),
+            h.to && mark(h.to, 'to'),
+            JSON.stringify([g.s, g.p, g.h, g.b]),
+          ]
+        })
+        expect(to, 'game ' + i).toBeTruthy()
+        await drag(page, from, to, touch)
+        expect(
+          await page.evaluate(() => JSON.stringify([g.s, g.p, g.h, g.b])),
+          'game ' + i,
+        ).not.toBe(before)
+        expect(errors).toEqual([])
+      }
+    })
+  })

@@ -10,28 +10,30 @@ Run `npm ci`, `npx playwright install chromium` and `npm run check`. On Linux ru
 | 820 × 1180 | Emulated tablet, touch  |
 | 1440 × 900 | Desktop browser, mouse  |
 
-[Game tests](../tests/play.spec.js) use a repeatable shuffle. A planner reads the current position, locates an enabled control, scrolls to it, checks which element receives the pointer and sends a tap or click. Each action must change game state. The tests flag page errors, stalled computer turns and unwanted horizontal document scrolling. The planner can see the deal, including hidden cards, so its results say nothing about playing strength.
+[Card tests](../tests/browser/cards.spec.js) use a repeatable shuffle. A planner reads the current position, locates an enabled control, scrolls to it, checks which element receives the pointer and sends a tap or click. Each action must change game state. The tests flag page errors, stalled computer turns and unwanted horizontal document scrolling. The planner can see the deal, including hidden cards, so its results say nothing about playing strength.
 
-The test shortens the computer delay and finishes active animations before aiming. For 28 games it seeks a score or end of deal. Klondike and FreeCell have no fixed turn limit. The opening tests exercise the stock, recycling, foundations and free cells. [Separate endgames](../tests/finish.spec.js) resume saved positions with four kings left and require all 52 cards on the foundations.
+The test shortens the computer delay and finishes active animations before aiming. For 28 card games it seeks a score or end of deal. Klondike and FreeCell have no fixed turn limit. The opening tests exercise the stock, recycling, foundations and free cells. [Separate endgames](../tests/browser/endgames.spec.js) resume saved positions with four kings left and require all 52 cards on the foundations.
 
-[Lesson tests](../tests/academy.spec.js) open Learn and Play for every title at each width. They walk each lesson from the card basics to the last question, tap the practice answers and check that the cards fit.
+[Set tests](../tests/browser/sets.spec.js) play each of the 43 other games to its end by following the hints, half of them at phone width. Every hint must name controls that exist, are enabled and change the game.
 
-[Feel tests](../tests/feel.spec.js) drag cards with a mouse and with touch, reject a bad drop, undo whole moves, double tap, wait out the quiet minute on a fake clock and follow the hints in every academy game. Additional cases cover search, keyboard bookmarks, guided Blackjack, undo, the four labs, sound preferences and reduced motion.
+[Library tests](../tests/browser/library.spec.js) open Learn and Play for every title at each width. They walk each lesson from the basics of its set to the last question, tap the practice answers and check that the table fits.
 
-[Rule tests](../tests/rules.test.js) isolate the original browser scripts in fresh Node contexts. Add a regression case with an explicit hand whenever changing scoring.
+[Feel tests](../tests/browser/feel.spec.js) drag cards with a mouse and with touch, reject a bad drop, undo whole moves, double tap, wait out the quiet minute on a fake clock and follow the hints in the card games. They also drag pieces at six of the board, tile and marble tables. Additional cases cover search, keyboard bookmarks, guided Blackjack, undo, the four labs, sound preferences and reduced motion.
+
+[Rule tests](../tests/rules/) isolate the original browser scripts in fresh Node contexts. The chess and checkers move generators must reproduce published position counts. Other cases cover scoring, conserved stones and coins, solvable puzzles and tile layouts, and whether each practice move on a lesson board is legal. Add a regression case with an explicit position whenever changing a rule.
+
+The browser tests use port 4188. Set `PORT` to run two parts of the suite side by side.
 
 ## Performance
 
-The build sums gzip sizes of individual assets and stops above 21,000 bytes for the initial library or 84,000 bytes for the full application. Lessons for 30 games, hints and dragging account for the growth, and all of them load on demand. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
+The build sums gzip sizes of individual assets and stops above 25,000 bytes for the first visit or 260,000 bytes for everything. It also stops if a page names a file that is missing. A set costs a visitor nothing until they open it. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
 
-| Measurement                     | Original app | Expanded academy |
-| ------------------------------- | -----------: | ---------------: |
-| Initial assets, gzip bytes      |       29,504 |           20,529 |
-| All assets, gzip bytes          |       50,147 |           77,010 |
-| Elements on opening the library |        2,571 |              591 |
-| Median filter sequence, ms      |         25.1 |              0.2 |
-
-The full collection includes the additional examples, card effects and sound generator. The library defers those lesson and audio modules and reuses existing tiles during search.
+| Measurement                     | Original app | 30 card games | 73 games |
+| ------------------------------- | -----------: | ------------: | -------: |
+| First visit, gzip bytes         |       29,504 |        20,529 |   23,362 |
+| All assets, gzip bytes          |       50,147 |        77,010 |  213,445 |
+| Elements on opening the library |        2,571 |           591 |      685 |
+| Median filter sequence, ms      |         25.1 |           0.2 |      0.1 |
 
 After building, run `npm run bench` or `npm run bench -- /path/to/another/build`. The benchmark runs 25 sets of eight filter edits in Chromium. It measures synchronous filtering and a result-count check. Turn timings in the play suite measure from click capture through the handler and a forced layout. Neither test measures network loading, GPU presentation, physical touch latency or speaker quality. Compare repeated runs on the same machine.
 

@@ -1,0 +1,1 @@
+const diceGames={200:pig,201:farkle,202:yacht,203:shut,204:ship,205:chicago,206:liar};function dice(i,t,c){return i==="play"&&(g.msg=""),diceGames[id][i](t,c)}const diceHint=()=>g.auto||g.end?null:diceGames[id].hint();sets.dice.help={hint:diceHint,coach:()=>diceHint()?.text};

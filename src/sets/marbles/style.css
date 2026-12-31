@@ -1,0 +1,161 @@
+.ringer {
+  width: min(100%, 560px);
+  align-self: center;
+  touch-action: none;
+  cursor: crosshair;
+}
+.lesson .ringer {
+  max-width: 390px;
+  cursor: auto;
+}
+.chalk {
+  fill: #0b2f2650;
+  stroke: #f4ead2;
+  stroke-width: 1.6;
+  stroke-dasharray: 7 1.5;
+}
+.aimline {
+  fill: none;
+  stroke: #ffdf91;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 3;
+  stroke-linecap: round;
+}
+.aimline.taut {
+  stroke-width: 2.6;
+  stroke-dasharray: none;
+}
+.gone5 {
+  display: none;
+}
+.leaving {
+  animation: riverfade 1.8s 0.4s forwards;
+}
+.ringer .glow {
+  filter: drop-shadow(0 0 3px #ffcf62) brightness(1.2);
+}
+@keyframes riverfade {
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.aims {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.aims button {
+  width: 52px;
+  padding: 8px 0;
+  font-size: 20px;
+  color: #173c33;
+}
+.felt .glass {
+  border: none;
+  background:
+    radial-gradient(circle at 33% 28%, #fff 0 7%, #fff0 16%),
+    radial-gradient(ellipse 60% 26% at 55% 58%, #ffffff66, #fff0), var(--tone);
+  box-shadow: 0 3px 4px #0007;
+}
+.felt .glass::after {
+  display: none;
+}
+.t0 {
+  --tone: #3f7fb8;
+}
+.t1 {
+  --tone: #d9a441;
+}
+.t2 {
+  --tone: #4c9a6b;
+}
+.t3 {
+  --tone: #8a5fa8;
+}
+.t4 {
+  --tone: #c1503f;
+}
+.hopboard {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  width: min(100%, 500px);
+  align-self: center;
+  padding: 5%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #a96f42, #774522);
+  border: 4px solid #55300f;
+}
+.lesson .hopboard {
+  max-width: 330px;
+}
+.hole {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.hole::before {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: #3a2110;
+  box-shadow: inset 0 3px 4px #0009;
+}
+.felt .cell.hole.glow {
+  border-radius: 50%;
+}
+.star {
+  position: relative;
+  width: min(100%, 520px);
+  aspect-ratio: 28/32;
+}
+.star svg {
+  position: absolute;
+  inset: 0;
+  fill: #e8cf97;
+  stroke: #e8cf97;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+.star .edge6 {
+  stroke: #7d5527;
+  stroke-width: 1.8;
+}
+.star .far6 {
+  fill: #d98e76;
+  stroke: none;
+}
+.spot6 {
+  position: absolute;
+  width: 6.9%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.spot6 .hole::before {
+  inset: 26%;
+  background: #8a6431;
+}
+.felt .spot6 .man {
+  width: 92%;
+}
+.felt .spot6 .land::after {
+  width: 46%;
+}
+.felt.lesson .line .glass {
+  width: clamp(34px, 3.8vw, 48px);
+}
+.felt.lesson .line .shot6 {
+  --tone: #e9e0cb;
+  width: clamp(48px, 5.4vw, 68px);
+}
+.felt .star .hole.glow {
+  background: #ffd24d;
+  box-shadow: 0 0 0 2.5px #b8480f;
+}
+.felt .glass.glow {
+  box-shadow:
+    0 0 0 3px #ffcf62,
+    0 3px 4px #0007;
+}
