@@ -35,7 +35,8 @@ test('guided blackjack records a result', async ({ page }) => {
   while (await next.count()) await next.click()
   await button(page, 'You bust').click()
   await button(page, 'Play with coaching →').click()
-  await expect(page.locator('.stage')).toBeVisible()
+  // The lesson stays on screen until the game has loaded.
+  await expect(page.locator('.felt:not(.lesson)')).toBeVisible()
   if (await button(page, 'Stand').count()) await button(page, 'Stand').click()
   await button(page, 'Progress').click()
   await expect(page.locator('.statusline')).toContainText('1 finished')

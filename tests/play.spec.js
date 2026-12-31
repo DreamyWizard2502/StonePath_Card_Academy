@@ -146,7 +146,13 @@ for (const [width, height, touch] of [
               break
             }
             if (p.wait) {
-              if (++wait > 80) throw Error('Stalled ' + name)
+              if (++wait > 80)
+                throw Error(
+                  'Stalled ' +
+                    name +
+                    ' at ' +
+                    (await page.locator('main').innerText()).slice(0, 160),
+                )
               await page.waitForTimeout(20)
               continue
             }

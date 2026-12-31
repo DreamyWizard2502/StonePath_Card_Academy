@@ -1051,10 +1051,6 @@ dialog::backdrop {
 .artwork:hover img {
   transform: scale(1.04);
 }
-.tile {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 340px;
-}
 :focus-visible {
   outline: 3px solid #bc7830;
   outline-offset: 3px;
