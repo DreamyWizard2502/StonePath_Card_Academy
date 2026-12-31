@@ -2,7 +2,7 @@
 
 [**Play Stonepath on GitHub Pages**](https://dreamywizard2502.github.io/StonePath_Card_Academy/)
 
-Learn a game with a worked hand, answer a rules question, then play a deal in your browser. Start with **Blackjack** for card values, **Whist** for following suit or **Klondike** for a solo challenge.
+Learn a game step by step, starting from what a card is, then play a deal in your browser. Start with **Blackjack** for card values, **Whist** for following suit or **Klondike** for a solo challenge.
 
 ## First deal
 
@@ -15,9 +15,11 @@ npm ci
 npm run dev
 ```
 
-Open [localhost on port 4173](http://127.0.0.1:4173). Choose **Learn → Step-by-step walkthrough**. Use **Next step** and **Back** to follow the example at your own pace. Return to the lesson to test yourself. **Play** opens a shuffled deal.
+Open [localhost on port 4173](http://127.0.0.1:4173). Choose **Learn** on any game. The first lesson begins with card basics: suits, ranks and the words players use. Then it covers the goal, a turn, scoring and a good habit, with cards to tap along the way. **Play** opens a shuffled deal.
 
-The speaker button enables short taps, card sounds and success cues. Sound starts off. Motion follows the reduced-motion setting on your device. Every decision can be made with sound off.
+Drag cards to move them, or tap a card and then a pile. In Klondike and FreeCell a double tap sends a card home. **Hint** shows a good move and says why. After a minute without a tap or a move, a hint appears by itself.
+
+The speaker button enables card sounds, a hint chime and success cues. Sound starts off. Motion follows the reduced-motion setting on your device. Every decision can be made with sound off.
 
 ## At the table
 
@@ -59,7 +61,8 @@ The check runs formatting, rule tests, a production build and Chromium tests. Pr
 - [Catalog](src/catalog.js) defines stable game IDs, variants and knowledge checks. Append games to keep saved IDs stable.
 - [Core](src/core.js) manages navigation, storage, undo and engine loading. [Deck](src/deck.js) holds shared card helpers.
 - [Social](src/social.js), [solo](src/solo.js) and [tricks](src/tricks.js) handle initial deals, moves and rendering. [Classics](src/classics/) contains Bridge, Whist and Piquet with a separate card encoding.
-- [Walkthroughs](src/walk.js), [sound](src/audio.js) and [labs](src/labs.js) load on demand. [Table effects](src/table.js) decorate newly rendered cards independently of scoring.
+- [Lessons](src/learn.js), [sound](src/audio.js) and [labs](src/labs.js) load on demand. [Table effects](src/table.js) print card faces independently of scoring.
+- [Motion](src/motion.js) updates the table in place, slides and drags cards, and runs the one-minute hint timer. [Hints](src/hints.js) choose the suggested move, the legal drop targets and the reason a card is dimmed.
 - [Test notes](docs/testing.md) explain coverage, measurement and limitations.
 
 This repository does not grant an open-source license.

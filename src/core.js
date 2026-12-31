@@ -55,16 +55,27 @@ try {
   }
   if (Array.isArray(saved?.favs))
     data.favs = saved.favs.filter((i) => Number.isInteger(i) && catalog[i])
+  data.basics = saved?.basics === true
 } catch {
   /* Storage may be unavailable in private browsing. */
 }
-function save() {
+// Writing storage blocks the page, so wait for a pause. Leaving the page writes at once.
+let unsaved = 0
+function flush() {
+  if (!unsaved) return
+  clearTimeout(unsaved)
+  unsaved = 0
   try {
     localStorage.setItem('academy4', JSON.stringify(data))
   } catch {
     $('storage-notice').hidden = false
   }
 }
+function save() {
+  unsaved ||= setTimeout(flush, 400)
+}
+addEventListener('pagehide', flush)
+document.addEventListener('visibilitychange', () => document.hidden && flush())
 function library() {
   tabs(0)
   query = ''
@@ -153,46 +164,16 @@ function favorite(i) {
   filterLibrary()
 }
 function classic(i, t) {
+  flush()
   location.href = 'classics/index.html?game=' + { 4: 0, 1: 1, 5: 2 }[i] + '&mode=' + t
 }
 const classicIds = [1, 4, 5]
 function learn(i) {
-  if (classicIds.includes(i)) return classic(i, 'learn')
-  id = i
-  info = ''
+  if (typeof showLesson !== 'function') return loadScripts(['motion', 'learn'], () => learn(i))
   tabs(0)
-  let a = catalog[i],
-    correct = Math.random() > 0.5
-  app.innerHTML =
-    head(a[0], btn('Play now', 'enter(' + i + ')')) +
-    '<div class=stage><div class=felt style="justify-content:center;align-items:center"><div class="eyebrow" style="color:var(--gold)">' +
-    categories[a[1]] +
-    ' · Quick check</div>' +
-    sample(i) +
-    '<h3 class=center>' +
-    a[4] +
-    '</h3><div class="actions center">' +
-    [correct, !correct].map((x) => btn(a[x ? 5 : 6], 'testAnswer(' + x + ')', 'ghost')).join('') +
-    '</div></div><div class=aside><div class=eyebrow>Learn the rules</div><h2>' +
-    a[0] +
-    '</h2><p>' +
-    a[3] +
-    '</p>' +
-    btn('Step-by-step walkthrough', 'walk(' + i + ')', 'primary') +
-    '<div id=feedback>' +
-    note('Your turn', 'Answer the quick check, then try a guided deal.') +
-    '</div></div></div>'
+  id = i
+  showLesson(i)
   scrollTo(0, 0)
-}
-function testAnswer(ok) {
-  if (ok) tableCue('success')
-  if (ok) {
-    data.lessons[id] = true
-    save()
-  }
-  $('feedback').innerHTML =
-    note(ok ? 'Correct' : 'Try again', catalog[id][7]) +
-    (ok ? btn('Guided play →', 'enter(' + id + ',true)', 'primary') : '')
 }
 function head(t, extra) {
   return (
@@ -266,8 +247,8 @@ function card(x, fn = '', cl = '', disabled = false) {
     ' ' +
     cl +
     '" ' +
-    (fn ? 'onclick="' + fn + '"' : '') +
-    (disabled ? ' disabled' : '') +
+    (fn && !disabled ? 'onclick="' + fn + '"' : '') +
+    (disabled ? ' aria-disabled="true" tabindex="-1"' : '') +
     ' aria-label="' +
     (empty ? 'Empty' : back ? 'Face down' : face(x)) +
     '">' +
@@ -312,8 +293,7 @@ function engine() {
 }
 // Share in-flight downloads and ignore completions after a later navigation.
 const pending = new Map()
-function loadEngine(name, done) {
-  const request = ++navigation
+function fetchScript(name) {
   if (!pending.has(name))
     pending.set(
       name,
@@ -321,27 +301,28 @@ function loadEngine(name, done) {
         const script = document.createElement('script')
         script.src = name + '.js'
         script.onload = resolve
-        script.onerror = reject
+        script.onerror = () => {
+          pending.delete(name)
+          reject()
+        }
         document.head.append(script)
       }),
     )
-  pending.get(name).then(
-    () => {
-      if (navigation === request) done()
-    },
-    () => {
-      pending.delete(name)
-      if (navigation === request)
-        modal('Could not load activity', 'Check the connection and try again.')
-    },
+  return pending.get(name)
+}
+function loadScripts(names, done) {
+  const request = ++navigation
+  Promise.all(names.map(fetchScript)).then(
+    () => navigation === request && done(),
+    () =>
+      navigation === request &&
+      modal('Could not load activity', 'Check the connection and try again.'),
   )
 }
 function enter(i, guide = false) {
   if (classicIds.includes(i)) return classic(i, 'play')
-  if (!window[engineName(i)]) {
-    loadEngine(engineName(i), () => enter(i, guide))
-    return
-  }
+  if (!window[engineName(i)] || typeof hintFor !== 'function')
+    return loadScripts([engineName(i), 'motion', 'hints'], () => enter(i, guide))
   tabs(0)
   id = i
   aid = guide
@@ -352,7 +333,9 @@ function enter(i, guide = false) {
   else paint()
   scrollTo(0, 0)
 }
+let deals = 0
 function fresh() {
+  deals++
   g = { d: shuffle(arr(52)), sel: [], a: [], b: [], t: [], msg: '', n: 0, score: 0 }
   undo = []
   info = ''
@@ -368,51 +351,69 @@ function finish(win, msg) {
   if (win) t.w++
   if (win) tableCue('success')
 }
+// Undo steps through moves. Picking up or putting down a card is not a move.
+const position = () => JSON.stringify({ ...g, sel: [], msg: '' })
 function act(x, y) {
   if (g.end) return
   info = ''
-  undo.push(JSON.stringify(g))
-  if (undo.length > 100) undo.shift()
+  const before = position()
   engine()('play', x, y)
+  if (position() !== before) {
+    undo.push(before)
+    if (undo.length > 200) undo.shift()
+  }
   paint()
 }
 function back() {
+  if (!undo.length) return
   g = JSON.parse(undo.pop())
   info = ''
   paint()
 }
+// Games where a card can be picked up. The rest are played with buttons or single taps.
+const draggable = [2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 23, 24, 25, 26, 27, 28, 29]
 function paint() {
   data.sessions[id] = g
   save()
   let a = catalog[id],
     [stage, title, desc, buttons = '', tip = ''] = engine()('view')
-  app.innerHTML =
+  const live =
+    (draggable.includes(id) ? 'drag ' : '') +
+    (g.phase === 'collect' && !g.end ? 'next ' : '') +
+    (g.end ? 'over' : '')
+  motion.paint(
+    app,
     head(a[0], btn('Rules', 'showRules()')) +
-    '<div class=stage><div class="felt ' +
-    (engineName(id) === 'solo' ? 'sol' : '') +
-    '">' +
-    stage +
-    '</div><div class=aside><div class=eyebrow>' +
-    categories[a[1]] +
-    ' · ' +
-    (aid ? 'Guided practice' : 'Practice') +
-    '</div><h2>' +
-    (g.end || title) +
-    '</h2><p>' +
-    (g.end ? g.result : desc) +
-    '</p>' +
-    (g.end ? btn('Play again', 'fresh()', 'primary') : '<div class=actions>' + buttons + '</div>') +
-    (g.msg && !g.end ? note('At the table', g.msg) : '') +
-    (!g.end && (aid || info)
-      ? note('Coach', info || (engineName(id) === 'solo' && soloTip()) || tip || a[3])
-      : '') +
-    '<div class="stats actions">' +
-    (!g.end
-      ? btn(aid ? 'Hide coach' : 'Coach', 'aid=!aid;info=&quot;&quot;;paint()') +
-        btn('Undo', 'back()', 'outline', !undo.length) +
-        btn('Restart', 'restart()')
-      : btn('Review lesson', 'learn(' + id + ')')) +
-    '</div></div></div>'
+      '<div class=stage data-live="' +
+      live +
+      '"><div class="felt ' +
+      (engineName(id) === 'solo' ? 'sol' + (id === 16 ? ' wide' : '') : '') +
+      '">' +
+      stage +
+      '</div><div class=aside><div class=eyebrow>' +
+      categories[a[1]] +
+      ' · ' +
+      (aid ? 'Guided practice' : 'Practice') +
+      '</div><h2>' +
+      (g.end || title) +
+      '</h2><p>' +
+      (g.end ? g.result : desc) +
+      '</p>' +
+      '<div class=actions>' +
+      (g.end ? btn('Play again', 'fresh()', 'primary') : buttons) +
+      '</div>' +
+      (g.msg && !g.end ? note('At the table', g.msg) : '') +
+      (!g.end && (aid || info) ? note('Coach', info || coachText() || tip || a[3]) : '') +
+      '<div class="stats actions">' +
+      (!g.end
+        ? btn('Hint', 'giveHint()') +
+          btn(aid ? 'Hide coach' : 'Coach', 'aid=!aid;info=&quot;&quot;;paint()') +
+          btn('Undo', 'back()', 'outline', !undo.length) +
+          btn('Restart', 'restart()')
+        : btn('Review lesson', 'learn(' + id + ')')) +
+      '</div></div></div>',
+    'game' + id + deals,
+  )
 }
 function showRules() {
   modal(catalog[id][0], catalog[id][3])
@@ -426,5 +427,11 @@ function restart() {
 }
 function labs() {
   if (typeof showLabs === 'function') showLabs()
-  else loadEngine('labs', () => showLabs())
+  else loadScripts(['labs'], () => showLabs())
+}
+// Links from the classic tables arrive as ?learn=4.
+function start() {
+  const i = Number(new URLSearchParams(location.search).get('learn') ?? -1)
+  if (catalog[i]) learn(i)
+  else library()
 }

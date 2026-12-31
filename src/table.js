@@ -20,17 +20,6 @@
   }
   sync()
   const url = new URL('audio.js', document.currentScript.src)
-  window.walk = async (id) => {
-    const dialog = document.querySelector('dialog')
-    try {
-      const { walkthrough } = await import(new URL('walk.js', url).href)
-      if (root.querySelector('[onclick="walk(' + id + ')"]')) walkthrough(id, dialog)
-    } catch {
-      dialog.innerHTML =
-        '<p>Could not load the walkthrough. Check your connection and try again.</p><form method="dialog"><button>Close</button></form>'
-      dialog.showModal()
-    }
-  }
   function cue(type) {
     if (!enabled || !audio) return
     effects ??= import(url.href).then((m) => m.createEffects(audio)).catch(() => null)
@@ -56,7 +45,9 @@
       try {
         audio ??= new AudioContext()
         if (audio.state !== 'running') audio.resume().catch(() => {})
-        cue(target.matches('.card') ? 'slide' : 'tap')
+        if (!target.matches('.card')) cue('tap')
+        else if (!target.closest('[data-live]')) cue('slide')
+        else effects ??= import(url.href).then((m) => m.createEffects(audio)).catch(() => null)
       } catch {
         enabled = false
         sync()
@@ -66,35 +57,38 @@
     true,
   )
 
-  // A turn replaces the table markup. Animate only new faces, including flipped cards.
-  let previous = []
+  // Print pips on roomy cards. Overlapping cards keep the simple face.
+  window.printCards = (scope) => {
+    for (const card of scope.querySelectorAll('.card')) {
+      const roomy = !card.matches('.back,.inside .hand *,.sol *,.fan *,.pile *')
+      if (roomy === card.classList.contains('printed')) continue
+      const icon = card.querySelector('i'),
+        name = card.getAttribute('aria-label')
+      if (roomy && icon && name) decorate(card, name)
+      else if (!roomy && icon) {
+        card.classList.remove('printed')
+        icon.className = ''
+        icon.textContent = name.slice(-1)
+      }
+    }
+  }
+  // Tables animate themselves in motion.js. This covers labs and lessons drawn in one go.
   function update() {
+    if (root.querySelector('[data-live]')) return
     const cards = Array.from(root.querySelectorAll('.card'))
-    const names = cards.map((c) => c.getAttribute('aria-label'))
-    const unseen = new Set(previous)
-    let n = 0
-    cards.forEach((card, i) => {
-      const face = names[i]
-      if (!face) return
-      if (!card.matches('.back,.inside .hand *,.sol *,.fan *, .pile *') && card.querySelector('i'))
-        decorate(card, face)
-      if (unseen.has(face) || motion.matches || n >= 14 || !card.animate) return
-      const flip = previous[i] === 'Face down' && face !== previous[i]
+    if (!cards.length) return
+    window.printCards(root)
+    cue('deal')
+    if (motion.matches) return
+    cards.slice(0, 14).forEach((card, i) =>
       card.animate(
         [
-          {
-            opacity: 0,
-            transform: flip
-              ? 'perspective(400px) rotateY(90deg)'
-              : 'translate(16px,-22px) rotate(8deg)',
-          },
+          { opacity: 0, transform: 'translate(12px,-20px) rotate(5deg)' },
           { opacity: 1, transform: 'none' },
         ],
-        { duration: 245, delay: n++ * 26, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' },
-      )
-    })
-    if (names.some((x) => !unseen.has(x))) cue(previous.length ? 'slide' : 'deal')
-    previous = names
+        { duration: 220, delay: i * 18, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' },
+      ),
+    )
   }
   new MutationObserver(update).observe(root, { childList: true })
   update()

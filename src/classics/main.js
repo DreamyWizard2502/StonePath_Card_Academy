@@ -70,18 +70,32 @@ function openGame(i, l) {
 function frame(stage, panel) {
   academySave()
   save()
-  app.innerHTML =
+  const phase = learn
+    ? ''
+    : g.phase === 'over'
+      ? 'over'
+      : g.phase === 'trick'
+        ? 'next'
+        : g.phase === 'play' && mine()
+          ? 'drag'
+          : 'wait'
+  motion.paint(
+    app,
     '<div class="row spread">' +
-    btn('← Academy', 'home()', 'soft') +
-    '<h3 style="margin:0">' +
-    names[k] +
-    '</h3>' +
-    (learn ? btn('Start over', 'lesson(0)', 'soft') : btn('New game', 'resetAsk()', 'soft')) +
-    '</div><div class=game><div>' +
-    stage +
-    '</div><section aria-live=polite>' +
-    panel +
-    '</section></div>'
+      btn('← Academy', 'home()', 'soft') +
+      '<h3 style="margin:0">' +
+      names[k] +
+      '</h3>' +
+      (learn ? btn('Start over', 'lesson(0)', 'soft') : btn('New game', 'resetAsk()', 'soft')) +
+      '</div><div class="game"' +
+      (learn ? '' : ' data-live="' + phase + '"') +
+      '><div>' +
+      stage +
+      '</div><section aria-live=polite>' +
+      panel +
+      '</section></div>',
+    learn ? 'lesson' : 'table' + k + '.' + g.number,
+  )
 }
 function resetAsk() {
   clearTimeout(timer)
@@ -114,8 +128,8 @@ function card(x, fn = '', cl = '', dis = false) {
     '" aria-label="' +
     face(x) +
     '" ' +
-    (fn ? 'onclick="' + fn + '"' : '') +
-    (dis ? ' disabled' : '') +
+    (fn && !dis ? 'onclick="' + fn + '"' : '') +
+    (dis ? ' aria-disabled="true" tabindex="-1"' : '') +
     '><span>' +
     ranks[rank(x)] +
     '<br>' +
@@ -135,7 +149,7 @@ function hand(h, active = false) {
         card(
           x,
           active ? 'playCard(' + x + ')' : '',
-          active && (g.sel?.includes(x) || g.hint === x) ? 'picked' : '',
+          active && g.sel?.includes(x) ? 'picked' : '',
           active && g.phase === 'play' && !options(h, g.t).includes(x),
         ),
       )
@@ -355,7 +369,7 @@ function showLesson() {
       '</h2><p>' +
       l[1] +
       '</p>' +
-      btn('Step-by-step walkthrough', 'walk(' + academyId + ')', 'outline') +
+      btn('Learn from the very beginning', 'fullLesson()', 'outline') +
       note(right ? 'Well played' : msg ? 'Try again' : 'Your turn', msg || l[3]) +
       (!right && k !== 3 && l[5]
         ? l[5].map((x, i) => btn(x, 'answer(' + i + ')', 'choice outline')).join('')
@@ -379,6 +393,9 @@ function reveal() {
     showLesson()
   }
 }
+function fullLesson() {
+  location.href = '../index.html?learn=' + academyId
+}
 function mine() {
   return g.turn === 0 || (k === 0 && g.side === 0 && g.turn === 2 && g.phase === 'play')
 }
@@ -389,7 +406,6 @@ function call(b) {
 }
 function playCard(x) {
   msg = ''
-  g.hint = null
   if (g.phase === 'exchange') {
     if (g.sel.includes(x)) g.sel = g.sel.filter((y) => x !== y)
     else if (g.sel.length < g.max) g.sel.push(x)
@@ -412,39 +428,69 @@ function historyBox() {
   )
 }
 function coach() {
-  if (g.phase === 'bid') {
-    let b = bidAI(g)
-    msg =
-      'You have ' +
-      hcp(g.h[0]) +
-      ' high-card points (A 4, K 3, Q 2, J 1). ' +
-      (b === 'Pass'
-        ? 'Try passing. You can pass even after bidding earlier.'
-        : 'Try ' + bidName(b) + ' for a target of ' + (7 + Math.floor(b / 5)) + ' tricks.')
-  }
-  if (g.phase === 'exchange') {
-    g.sel = discards(g.h[0], g.max)
-    msg =
-      'These suggested discards favor keeping long suits, neighbors and high cards. Tap to adjust.'
-  }
-  if (g.phase === 'play') {
-    let x = suggest(g)
-    g.hint = x
-    msg =
-      'Try ' +
-      face(x) +
-      '. ' +
-      (!g.t.length
-        ? rank(x) === 12
-          ? 'Lead an ace to try to keep control.'
-          : 'Lead low and see what comes out.'
-        : k !== 2 && winner(g.t, g.tr) % 2 === 0
-          ? 'Your partner is ahead. Consider saving high cards.'
-          : winner([...g.t, { i: g.turn, x }], g.tr) === g.turn
-            ? 'This takes the lead with the lowest rank available to do so.'
-            : 'Save stronger cards for later.')
-  }
+  g.sel = discards(g.h[0], g.max)
+  msg = 'These are the cards that help least. Tap one to keep it.'
   render()
+}
+// One hint for the Hint button and for a quiet minute. It never plays or changes a pick.
+function advice() {
+  if (g.phase === 'bid') {
+    if (!mine()) return
+    let b = bidAI(g)
+    return {
+      text:
+        'Your high cards count ' +
+        hcp(g.h[0]) +
+        ' points (A 4, K 3, Q 2, J 1). ' +
+        (b === 'Pass'
+          ? 'That is not enough to bid safely. Pass.'
+          : 'Try ' + bidName(b) + ', a promise of ' + (7 + Math.floor(b / 5)) + ' tricks.'),
+      find: b === 'Pass' ? ["call('Pass')"] : ['call(+$("bid").value)'],
+    }
+  }
+  if (g.phase === 'exchange')
+    return {
+      text: 'Swap the glowing cards. They do not belong to a run, a set or your longest suit.',
+      find: discards(g.h[0], g.max).map((x) => 'playCard(' + x + ')'),
+    }
+  if (g.phase === 'play') {
+    if (!mine()) return
+    let x = suggest(g),
+      wins = g.t.length && winner([...g.t, { i: g.turn, x }], g.tr) === g.turn
+    return {
+      text:
+        'Play ' +
+        face(x) +
+        '. ' +
+        (!g.t.length
+          ? rank(x) === 12
+            ? 'An ace is the strongest lead you have.'
+            : 'Lead low and keep your strong cards.'
+          : k !== 2 && winner(g.t, g.tr) % 2 === g.turn % 2
+            ? 'Your partner is already winning, so save your strong cards.'
+            : wins
+              ? 'It wins with the lowest card that can.'
+              : 'You cannot win this one, so give up something small.'),
+      find: ['playCard(' + x + ')'],
+      to: (k === 2 ? '.duel > div:first-child' : '.seat' + g.turn) + ' .circle',
+    }
+  }
+  return { text: 'Have a look at the result, then carry on.', next: true }
+}
+function giveHint(auto) {
+  const h = !learn && advice()
+  if (!h) return
+  const buttons = [...document.querySelectorAll('[data-live] [onclick]')]
+  motion.hint({
+    text: (auto ? 'Need a nudge? ' : '') + h.text,
+    from: h.next
+      ? [document.querySelector('[data-live] .actions .primary')]
+      : h.find.map((f) => buttons.find((b) => b.getAttribute('onclick') === f)),
+    to: h.to && document.querySelector('[data-live] ' + h.to),
+  })
+}
+function whyNot() {
+  return g.t.length ? 'You have a ' + suits[suit(g.t[0].x)] + ', so you must play one.' : ''
 }
 function render() {
   clearTimeout(timer)
@@ -516,7 +562,7 @@ function render() {
         opts
           .filter((x) => typeof x === 'string')
           .map((x) => btn(x, "call('" + x + "')"))
-          .join('') + btn('Hint', 'coach()', 'soft')
+          .join('') + btn('Hint', 'giveHint()', 'soft')
     }
   } else if (p === 'exchange' || p === 'declare') {
     table =
@@ -567,7 +613,7 @@ function render() {
     table =
       '<div class="' +
       (duo ? 'duel' : 'table') +
-      '">' +
+      '" data-drop>' +
       g.h.map((a, i) => slot(i)).join('') +
       '</div>'
     if (p === 'play') {
@@ -596,7 +642,7 @@ function render() {
           : options(g.h[g.turn], g.t).some((x) => suit(x) === suit(g.t[0].x))
             ? 'Follow ' + suits[suit(g.t[0].x)] + '. The led card was ' + face(g.t[0].x) + '.'
             : 'You’re out of the led suit. Play any card.'
-      if (mine()) buttons = btn('Hint', 'coach()', 'primary')
+      if (mine()) buttons = btn('Hint', 'giveHint()', 'primary')
     }
     if (p === 'trick') {
       let cardWin = g.t.find((a) => a.i === g.w).x

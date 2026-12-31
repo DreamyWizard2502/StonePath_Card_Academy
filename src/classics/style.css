@@ -40,9 +40,13 @@ a {
   border: none;
   border-radius: 9px;
   padding: 11px 15px;
-  transition: 0.18s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    transform 0.12s;
 }
-button:hover,
+button:where(:not(.card)):hover,
 a:hover {
   background: #ffffff14;
 }
@@ -342,11 +346,6 @@ nav button {
   bottom: 4px;
   font: 30px Georgia;
 }
-.card:disabled {
-  opacity: 1;
-  filter: brightness(0.66);
-}
-button.card:hover:not(:disabled),
 .card.picked {
   transform: translateY(-14px);
   z-index: 2;

@@ -217,7 +217,7 @@ function tricks(mode, x) {
   let table =
     '<div class="' +
     (pair ? 'hand' : 'trick') +
-    '">' +
+    '" data-drop>' +
     names
       .map((n, i) => {
         let v = t.find((o) => o.i === i)

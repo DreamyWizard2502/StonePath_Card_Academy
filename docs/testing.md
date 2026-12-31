@@ -14,18 +14,20 @@ Run `npm ci`, `npx playwright install chromium` and `npm run check`. On Linux ru
 
 The test shortens the computer delay and finishes active animations before aiming. For 28 games it seeks a score or end of deal. Klondike and FreeCell have no fixed turn limit. The opening tests exercise the stock, recycling, foundations and free cells. [Separate endgames](../tests/finish.spec.js) resume saved positions with four kings left and require all 52 cards on the foundations.
 
-[Lesson tests](../tests/academy.spec.js) open Learn and Play for every title at each width. They step through each example, check the step number, explanatory text and available width, then return to the lesson. Additional cases cover search, keyboard bookmarks, guided Blackjack, undo, the four labs, sound preferences and reduced motion.
+[Lesson tests](../tests/academy.spec.js) open Learn and Play for every title at each width. They walk each lesson from the card basics to the last question, tap the practice answers and check that the cards fit.
+
+[Feel tests](../tests/feel.spec.js) drag cards with a mouse and with touch, reject a bad drop, undo whole moves, double tap, wait out the quiet minute on a fake clock and follow the hints in every academy game. Additional cases cover search, keyboard bookmarks, guided Blackjack, undo, the four labs, sound preferences and reduced motion.
 
 [Rule tests](../tests/rules.test.js) isolate the original browser scripts in fresh Node contexts. Add a regression case with an explicit hand whenever changing scoring.
 
 ## Performance
 
-The build sums gzip sizes of individual assets and stops above 20,000 bytes for the initial library or 56,000 bytes for the full application. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
+The build sums gzip sizes of individual assets and stops above 21,000 bytes for the initial library or 84,000 bytes for the full application. Lessons for 30 games, hints and dragging account for the growth, and all of them load on demand. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
 
 | Measurement                     | Original app | Expanded academy |
 | ------------------------------- | -----------: | ---------------: |
-| Initial assets, gzip bytes      |       29,504 |           19,619 |
-| All assets, gzip bytes          |       50,147 |           53,826 |
+| Initial assets, gzip bytes      |       29,504 |           20,395 |
+| All assets, gzip bytes          |       50,147 |           76,298 |
 | Elements on opening the library |        2,571 |              591 |
 | Median filter sequence, ms      |         25.1 |              0.2 |
 

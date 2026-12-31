@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 
 // Test the same global scripts shipped to a table in a fresh isolated context.
-function rules(files, expression) {
+function rules(files, expression, scope = {}, before = '') {
   const source = files.map((file) => readFileSync('src/' + file + '.js', 'utf8')).join('\n')
-  return runInNewContext(source + '\n(' + expression + ')', { assert })
+  return runInNewContext(before + source + '\n(' + expression + ')', { assert, ...scope })
 }
 const deck = rules(['deck', 'solo', 'social'], '{shuffle,arr,bj,gin,thirty,poker,n99,catches}')
 const classic = rules(
@@ -86,3 +86,47 @@ for (const [i, name] of ['Bridge', 'Whist', 'Piquet'].entries()) {
     }
   })
 }
+
+test('FreeCell hints are legal and lead to a win', () => {
+  const play = rules(
+    ['deck', 'solo', 'hints'],
+    `(() => {
+      id = 11
+      return () => {
+        g = { d: shuffle(arr(52)), sel: [], a: [], b: [], t: [], msg: '' }
+        line = new Map()
+        solo('init')
+        for (let n = 0; n < 400 && !g.end; n++) {
+          const h = hintFor()
+          if (!h.to) return h.text
+          g.sel = h.from.split(',').map(Number)
+          solo('play', ...h.to.split(',').map(Number))
+          if (g.sel.length || g.msg) return 'illegal ' + h.text
+        }
+        return g.end ? 'won' : 'ran out of moves'
+      }
+    })()`,
+    {
+      performance,
+      document: {},
+      engineName: () => 'solo',
+    },
+    'let id, g; const finish = () => (g.end = true);',
+  )
+  for (let i = 0; i < 8; i++) assert.equal(play(), 'won')
+})
+test('a FreeCell run needs enough open space to move', () => {
+  const fits = rules(
+    ['deck', 'solo'],
+    `(cells) => {
+      id = 11
+      // 5♣ 4♦ 3♣ onto 6♦
+      g = { down: [0, 0], a: [[4, 16, 2], [18]], cells, f: [0, 0, 0, 0], b: [] }
+      return soloFits(0, 0, 1)
+    }`,
+    {},
+    'let id, g;',
+  )
+  assert.equal(fits([null, null, 9, 9]), true)
+  assert.equal(fits([null, 9, 9, 9]), false)
+})
