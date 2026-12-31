@@ -1,8 +1,8 @@
-![Stonepath Card Academy — 30 games, 30 walkthroughs, 4 skill labs](docs/academy.svg)
+![Stonepath Card Academy — 73 games from things you have at home, each with a walkthrough](docs/academy.svg)
 
 [**Play Stonepath on GitHub Pages**](https://dreamywizard2502.github.io/StonePath_Card_Academy/)
 
-Learn a game step by step, starting from what a card is, then play a deal in your browser. Start with **Blackjack** for card values, **Whist** for following suit or **Klondike** for a solo challenge.
+Simple games for the things found around a house: cards, dominoes, dice, a chessboard, paper and a pencil. Pick what you have, learn a game step by step from the very first piece, then play it in your browser.
 
 ## First deal
 
@@ -15,22 +15,31 @@ npm ci
 npm run dev
 ```
 
-Open [localhost on port 4173](http://127.0.0.1:4173). Choose **Learn** on any game. The first lesson begins with card basics: suits, ranks and the words players use. Then it covers the goal, a turn, scoring and a good habit, with cards to tap along the way. **Play** opens a shuffled deal.
+Open [localhost on port 4173](http://127.0.0.1:4173). Pick a set, then choose **Learn** on any game. The first lesson in a set introduces the pieces themselves, with tips for handling them. Then it covers the goal, a turn, scoring and a good habit, with things to tap along the way. **Play** opens the table.
 
-Drag cards to move them, or tap a card and then a pile. In Klondike and FreeCell a double tap sends a card home, and **Finish the game** appears once the win is certain. **Hint** shows a good move and says why. After a minute without a tap or a move, a hint appears by itself.
+Drag pieces to move them, or tap a piece and then a place. In Klondike and FreeCell a double tap sends a card home, and **Finish the game** appears once the win is certain. **Hint** shows a good move and says why. After a minute without a tap or a move, a hint appears by itself.
 
-The speaker button enables card sounds, a hint chime and success cues. Sound starts off. Motion follows the reduced-motion setting on your device. Every decision can be made with sound off.
+The speaker button enables table sounds, a hint chime and success cues. Sound starts off. Motion follows the reduced-motion setting on your device. Every decision can be made with sound off. Shuffles and rolls use the secure random generator of the browser.
 
 ## At the table
 
-| Collection            | Games                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------- |
-| Trick games           | Whist, Bridge, Piquet, Hearts, Spades, Oh Hell, German Whist, Euchre                  |
-| Solitaire             | Klondike, FreeCell, Pyramid, Golf, Aces Up, Accordion, TriPeaks, Clock                |
-| Draw and prediction   | Blackjack, High or Low, In Between, Five-Card Draw, Poker Squares, Thirty-One         |
-| Matching and shedding | Gin Rummy, Concentration, Go Fish, Old Maid, Crazy Eights, Scopa, Ninety-Nine, Sevens |
+| Set            | Games                                                                                                                                                                                                                                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Deck of cards  | Blackjack, Whist, Gin Rummy, Klondike, Bridge, Piquet, Hearts, Spades, Oh Hell, German Whist, Euchre, FreeCell, Pyramid, Golf, Aces Up, Accordion, TriPeaks, Clock, High or Low, Five-Card Draw, In Between, Poker Squares, Concentration, Go Fish, Old Maid, Crazy Eights, Scopa, Ninety-Nine, Thirty-One, Sevens |
+| Dominoes       | Draw Dominoes, Block Dominoes, All Fives, Partner Dominoes                                                                                                                                                                                                                                                         |
+| Dice           | Pig, Farkle, Yacht, Shut the Box, Ship, Captain, Crew, Chicago, Liar’s Dice                                                                                                                                                                                                                                        |
+| Backgammon set | Backgammon, Hypergammon, Nackgammon, Plakoto                                                                                                                                                                                                                                                                       |
+| Chessboard     | Chess, King of the Hill, Pawn Battle, Checkers, Giveaway Checkers, Fox and Hounds                                                                                                                                                                                                                                  |
+| Cribbage board | Cribbage                                                                                                                                                                                                                                                                                                           |
+| Mahjong        | Mahjong Solitaire, Four Rivers, Mahjong                                                                                                                                                                                                                                                                            |
+| Pen and paper  | Tic-Tac-Toe, Dots and Boxes, Hangman, Battleships                                                                                                                                                                                                                                                                  |
+| Stones         | Mancala, Oware, Nim, Gomoku, Nine Men’s Morris                                                                                                                                                                                                                                                                     |
+| Marbles        | Ringer, Marble Solitaire, Chinese Checkers                                                                                                                                                                                                                                                                         |
+| Matchsticks    | Fix the Sum, Last Match                                                                                                                                                                                                                                                                                            |
+| Coins          | Penney’s Game, Matching Pennies, Swap the Coins                                                                                                                                                                                                                                                                    |
+| Dreidel        | Dreidel                                                                                                                                                                                                                                                                                                            |
 
-The academy uses practice variants. Blackjack teaches hit and stand. Bridge scores a single non-vulnerable deal. Open **Rules** at the table for the variant in play. There are no accounts, wagers or online opponents.
+The academy uses practice variants. Blackjack teaches hit and stand. Bridge scores a single non-vulnerable deal. Mahjong is a short match with simple scoring. Open **Rules** at the table for the variant in play. There are no accounts, wagers or online opponents.
 
 **Skill lab** covers expected value, conditional probability, Bayesian reasoning and game theory. Each problem explains the answer and offers a fresh example.
 
@@ -58,11 +67,11 @@ The check runs formatting, rule tests, a production build and Chromium tests. Pr
 
 ## Inside the project
 
-- [Catalog](src/catalog.js) defines stable game IDs, variants and knowledge checks. Append games to keep saved IDs stable.
-- [Core](src/core.js) manages navigation, storage, undo and engine loading. [Deck](src/deck.js) holds shared card helpers.
-- [Social](src/social.js), [solo](src/solo.js) and [tricks](src/tricks.js) handle initial deals, moves and rendering. [Classics](src/classics/) contains Bridge, Whist and Piquet with a separate card encoding.
-- [Lessons](src/learn.js), [sound](src/audio.js) and [labs](src/labs.js) load on demand. [Table effects](src/table.js) print card faces independently of scoring.
-- [Motion](src/motion.js) updates the table in place, slides and drags cards, and runs the one-minute hint timer. [Hints](src/hints.js) choose the suggested move, the legal drop targets and the reason a card is dimmed.
+- [`src/app/`](src/app/) is what every game shares: [navigation, storage and undo](src/app/core.js), [lessons](src/app/learn.js), [motion, dragging and the hint timer](src/app/motion.js), [sound](src/app/audio.js) and the [opponent for open board games](src/app/duel.js).
+- [`src/sets/`](src/sets/) has one folder for each thing in the house. In every folder, `catalog.js` lists the games and the files they need, `lessons.js` teaches them and `rules.js` holds the full rules. The other files are the games.
+- [`src/app/sets.js`](src/app/sets.js) explains how a set registers itself and what a game has to answer. To add a game, append it to the end of its catalog so that saved games keep their numbers. To add a set, make a folder and list its catalog in [`src/index.html`](src/index.html).
+- [`tests/rules/`](tests/rules/) checks rules without a browser. [`tests/browser/`](tests/browser/) plays the finished build.
+- The first visit loads only the shelf. A game, its lesson and its styles load when somebody opens them.
 - [Test notes](docs/testing.md) explain coverage, measurement and limitations.
 
 This repository does not grant an open-source license.

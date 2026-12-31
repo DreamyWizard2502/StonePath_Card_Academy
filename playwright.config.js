@@ -1,16 +1,19 @@
 import { defineConfig } from '@playwright/test'
+// Another PORT lets two parts of the suite run side by side.
+const port = process.env.PORT || '4188',
+  baseURL = 'http://127.0.0.1:' + port
 export default defineConfig({
-  testDir: 'tests',
+  testDir: 'tests/browser',
   testMatch: '**/*.spec.js',
   workers: 2,
   use: {
-    baseURL: 'http://127.0.0.1:4188',
+    baseURL,
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
     command: 'node scripts/serve.js dist',
-    env: { PORT: '4188' },
-    url: 'http://127.0.0.1:4188',
+    env: { PORT: port },
+    url: baseURL,
     reuseExistingServer: false,
   },
 })

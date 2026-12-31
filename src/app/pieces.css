@@ -1,0 +1,201 @@
+/* Boards and pieces shared by the sets that are not cards. */
+/* One board alone on the felt sits in the middle. */
+.duelboard {
+  align-self: center;
+  margin-block: auto;
+}
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+.felt .man {
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+.felt .man.mine {
+  background: radial-gradient(circle at 50% 45%, #fffaf0 0 34%, #d9c7a3 36% 39%, #f7ecd4 41%);
+  border-color: #b7a077;
+}
+.felt .man.theirs {
+  background: radial-gradient(circle at 50% 45%, #a43f3c 0 34%, #5e1d20 36% 39%, #8d302f 41%);
+  border-color: #4a1518;
+  color: #ffe6c4;
+}
+.felt .card.man.pick {
+  transform: none;
+  box-shadow: 0 0 0 3px #ffcf62;
+}
+.felt .man.pick.mine {
+  background: radial-gradient(circle at 50% 45%, #fffaf0 0 34%, #e2b95f 36% 39%, #fff3d0 41%);
+}
+/* A tap target that covers a cell. The dot marks where a piece may go. */
+.land {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border-radius: 6px;
+  z-index: 3;
+  background: none;
+}
+.land::after {
+  content: '';
+  width: 26%;
+  max-width: 16px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffd982;
+  box-shadow: 0 0 0 3px #1a3a2f80;
+}
+.lesson .land::after,
+.quietland .land::after {
+  display: none;
+}
+@media (hover: hover) {
+  .felt .land:hover {
+    background: #ffdf9133;
+  }
+}
+.cell.last::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #ffcf6238;
+  pointer-events: none;
+}
+.felt .cell.glow {
+  outline: 3px solid #ffcf62;
+  outline-offset: -3px;
+  z-index: 2;
+}
+.felt.lesson .duelboard {
+  max-width: 330px;
+}
+/* Pips for dice and dominoes, drawn as round gradients on a three by three grid. */
+.pips {
+  --o: radial-gradient(circle closest-side, currentColor 86%, #0000);
+  background-repeat: no-repeat;
+  background-size: 25% 25%;
+}
+.pips.p1 {
+  background-image: var(--o);
+  background-position: 50% 50%;
+}
+.pips.p2 {
+  background-image: var(--o), var(--o);
+  background-position:
+    14% 14%,
+    86% 86%;
+}
+.pips.p3 {
+  background-image: var(--o), var(--o), var(--o);
+  background-position:
+    14% 14%,
+    50% 50%,
+    86% 86%;
+}
+.pips.p4 {
+  background-image: var(--o), var(--o), var(--o), var(--o);
+  background-position:
+    14% 14%,
+    86% 14%,
+    14% 86%,
+    86% 86%;
+}
+.pips.p5 {
+  background-image: var(--o), var(--o), var(--o), var(--o), var(--o);
+  background-position:
+    14% 14%,
+    86% 14%,
+    50% 50%,
+    14% 86%,
+    86% 86%;
+}
+.pips.p6 {
+  background-image: var(--o), var(--o), var(--o), var(--o), var(--o), var(--o);
+  background-position:
+    14% 10%,
+    86% 10%,
+    14% 50%,
+    86% 50%,
+    14% 90%,
+    86% 90%;
+}
+.felt .die {
+  width: clamp(44px, 5.4vw, 68px);
+  aspect-ratio: 1;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  flex: none;
+  position: relative;
+  display: block;
+  border-radius: 20%;
+  border: 1px solid #cbb995;
+  background: linear-gradient(135deg, #fffef8, #ecdfc3);
+  color: #1d2b33;
+  box-shadow:
+    inset 0 -3px 5px #b49a6a55,
+    0 4px 7px #04160f70;
+}
+.die .pips {
+  position: absolute;
+  inset: 13%;
+}
+.die.theirs {
+  background: linear-gradient(135deg, #a8413e, #6c2325);
+  border-color: #4a1518;
+  color: #fff0d2;
+}
+.die.held {
+  box-shadow:
+    0 0 0 3px #ffcf62,
+    0 4px 7px #04160f70;
+}
+.die.used {
+  opacity: 0.45;
+}
+.die.cup {
+  background: repeating-linear-gradient(45deg, #274a5d 0 5px, #34596c 5px 10px);
+  border-color: #142c39;
+}
+.dicerow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  min-height: 72px;
+}
+.felt .tally {
+  text-align: center;
+  font: 20px Georgia;
+  color: #fff2d2;
+}
+.felt .tally b {
+  color: #edc482;
+  font-size: 30px;
+  font-weight: 400;
+}
+.scores {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+}
+.scores div {
+  text-align: center;
+  color: #e2eddc;
+  font-size: 13px;
+}
+.scores b {
+  display: block;
+  font: 30px Georgia;
+  color: #edc482;
+}

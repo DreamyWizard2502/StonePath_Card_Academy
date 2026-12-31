@@ -1,0 +1,96 @@
+.felt .coin {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: bold 26px Georgia;
+  color: #6b3c15;
+  border: 2px solid #7d4a1f;
+  background: radial-gradient(circle, #dc9b5c 0 58%, #f0c08c 60% 66%, #c98446 68%);
+}
+.felt .coin.tails {
+  color: #4f5a61;
+  border-color: #7f878c;
+  background: radial-gradient(circle, #d3d8db 0 58%, #f3f5f6 60% 66%, #b9c0c5 68%);
+}
+.felt .coin.blankcoin {
+  color: #ffeec6;
+  border: 2px dashed #ffeec688;
+  background: none;
+  box-shadow: none;
+}
+.felt .coin.held,
+.felt .coin.glow {
+  box-shadow: 0 0 0 3px #ffcf62;
+}
+.felt .coin.small {
+  width: 30px;
+  font-size: 14px;
+}
+.felt .coin.big {
+  width: clamp(84px, 10vw, 124px);
+  font-size: 44px;
+}
+.trio {
+  display: inline-flex;
+  gap: 4px;
+}
+.patterns {
+  display: flex;
+  justify-content: space-evenly;
+}
+.patterns > div {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+.choices3 {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: center;
+  gap: 8px;
+}
+.pickthree {
+  padding: 8px;
+  background: #0a2a2180;
+  border: 1px solid #f0d08b66;
+}
+.felt .pickthree:hover:enabled {
+  background: #ffdf9133;
+}
+.track {
+  margin-block: auto;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  width: min(100%, 580px);
+  align-self: center;
+  padding: 12px 6px;
+  border-radius: 50px;
+  background: #0a2a2180;
+}
+.track .cell {
+  aspect-ratio: 1;
+}
+.track .cell::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 2px dashed #ffeec655;
+}
+.felt .penny,
+.felt .dime {
+  font: bold min(3.6vw, 19px) Georgia;
+  color: #6b3c15;
+  border: 2px solid #7d4a1f;
+  background: radial-gradient(circle, #dc9b5c 0 58%, #f0c08c 60% 66%, #c98446 68%);
+}
+.felt .dime {
+  color: #4f5a61;
+  border-color: #7f878c;
+  background: radial-gradient(circle, #d3d8db 0 58%, #f3f5f6 60% 66%, #b9c0c5 68%);
+}
+@media (max-width: 600px) {
+  .choices3 {
+    grid-template-columns: repeat(2, auto);
+  }
+}

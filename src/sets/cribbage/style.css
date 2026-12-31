@@ -1,0 +1,66 @@
+.pegs {
+  display: grid;
+  gap: 3px;
+  color: #ffe9bf;
+  font-size: 13px;
+}
+.pegboard {
+  width: 100%;
+  border-radius: 9px;
+  background: linear-gradient(#a96d3f, #83502b);
+  fill: #331b0d;
+  box-shadow: 0 3px 8px #04160f70;
+}
+.peg {
+  stroke: #0005;
+  stroke-width: 0.15;
+  transition: cx 0.4s;
+}
+.peg.w0 {
+  fill: #ffe3a1;
+}
+.peg.w1 {
+  fill: #cf3d35;
+}
+.cribmid {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 8px;
+}
+.cribmid > div {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.cribmid .hand {
+  margin: 0;
+  min-height: clamp(62px, 7vw, 100px);
+}
+.showrow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+}
+.counted {
+  margin-bottom: 8px;
+  text-align: center;
+}
+.counted small {
+  color: #ffeec6;
+  font-size: 13px;
+}
+.counted .hand {
+  margin: 4px 0;
+}
+.counted .card {
+  width: clamp(34px, 3.8vw, 54px);
+}
+.felt .digits61 {
+  min-width: 52px;
+  padding: 12px;
+  background: #0a2a2180;
+  border: 1px solid #f0d08b66;
+  color: #ffeec6;
+  font: bold 20px Georgia;
+}

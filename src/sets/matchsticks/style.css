@@ -1,0 +1,127 @@
+.sum {
+  margin-block: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4%;
+  width: min(100%, 620px);
+  align-self: center;
+}
+.glyph {
+  --w: min(14.2vw, 100px);
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 1.75);
+}
+.lesson .glyph {
+  --w: min(13vw, 74px);
+}
+.glyph.signs {
+  width: calc(var(--w) * 0.72);
+  height: calc(var(--w) * 0.72);
+}
+.felt .match {
+  position: absolute;
+  display: block;
+  padding: 0;
+  height: calc(var(--w) * 0.12);
+  width: calc(var(--w) * 0.76);
+  border-radius: 3px;
+  background: linear-gradient(90deg, #b5342e 0 15%, #efd5a2 15%, #d9b878);
+  box-shadow: 0 2px 3px #04160f80;
+}
+/* A match is thin, so its tap area is padded all around. */
+button.match::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--w) * -0.09) calc(var(--w) * -0.02);
+}
+.felt .match.gap {
+  background: #ffe9bf22;
+  outline: 1.5px dashed #ffe9bf88;
+  box-shadow: none;
+}
+.felt .match.gap:hover {
+  background: #ffe9bf66;
+}
+.felt .match.up {
+  background: #ffcf62;
+  box-shadow: 0 0 0 3px #ffcf6288;
+}
+.felt .match.gap.glow {
+  background: none;
+  outline: 2px dashed #ffcf62;
+  box-shadow: none;
+}
+.felt .match.stick.glow {
+  box-shadow: 0 0 0 3px #ffcf62;
+}
+.glyph .s0,
+.glyph .s3,
+.glyph .s6 {
+  left: 12%;
+}
+.glyph .s0 {
+  top: 0;
+}
+.glyph .s3 {
+  top: calc(50% - var(--w) * 0.06);
+}
+.glyph .s6 {
+  bottom: 0;
+}
+.glyph:not(.signs) :is(.s1, .s2, .s4, .s5) {
+  rotate: 90deg;
+}
+.glyph:not(.signs) :is(.s1, .s2) {
+  top: calc(var(--w) * 0.37);
+}
+.glyph:not(.signs) :is(.s4, .s5) {
+  bottom: calc(var(--w) * 0.37);
+}
+.glyph:not(.signs) :is(.s1, .s4) {
+  left: calc(var(--w) * -0.31);
+}
+.glyph:not(.signs) :is(.s2, .s5) {
+  right: calc(var(--w) * -0.31);
+}
+.signs .match {
+  width: 100%;
+  left: 0 !important;
+  top: calc(50% - var(--w) * 0.06);
+}
+.signs:not(.equals) .s1 {
+  rotate: 90deg;
+}
+.equals .s0 {
+  top: 26%;
+}
+.equals .s1 {
+  top: 62%;
+}
+.matchrow {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 640px);
+  min-height: 150px;
+}
+.matchrow .cell {
+  flex: 0 1 30px;
+}
+.matchrow .cell:has(.land) {
+  flex-basis: 46px;
+}
+.felt .match.tall {
+  position: static;
+  width: 9px;
+  height: 128px;
+  background: linear-gradient(#b5342e 0 12%, #efd5a2 12%, #d9b878);
+}
+.felt .digitpick {
+  padding: 0;
+  border-radius: 8px;
+  background: none;
+}
+.felt .digitpick:hover {
+  background: #ffdf9133;
+}
