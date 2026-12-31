@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 
 // Test the same global scripts shipped to a table in a fresh isolated context.
-function rules(files, expression) {
+function rules(files, expression, scope = {}, before = '') {
   const source = files.map((file) => readFileSync('src/' + file + '.js', 'utf8')).join('\n')
-  return runInNewContext(source + '\n(' + expression + ')', { assert })
+  return runInNewContext(before + source + '\n(' + expression + ')', { assert, ...scope })
 }
 const deck = rules(['deck', 'solo', 'social'], '{shuffle,arr,bj,gin,thirty,poker,n99,catches}')
 const classic = rules(
@@ -86,3 +86,58 @@ for (const [i, name] of ['Bridge', 'Whist', 'Piquet'].entries()) {
     }
   })
 }
+
+const freecell = (expression) =>
+  rules(
+    ['deck', 'solo', 'hints'],
+    expression,
+    { performance, document: {}, engineName: () => 'solo' },
+    'let id = 11, g, seed; const finish = () => (g.end = true);',
+  )
+test('FreeCell hints are legal and lead to a win', () => {
+  // Fixed deals. The last two need a long search.
+  const play = freecell(`(deal) => {
+    seed = 1000 + deal * 7919
+    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    g = { d: shuffle(arr(52)), sel: [], a: [], b: [], t: [], msg: '' }
+    solo('init')
+    for (let n = 0; n < 400 && !g.end; n++) {
+      while (!freecellThink(20));
+      const h = hintFor()
+      if (!h.to) return h.text
+      g.sel = h.from.split(',').map(Number)
+      solo('play', ...h.to.split(',').map(Number))
+      if (g.sel.length || g.msg) return 'illegal ' + h.text
+    }
+    return g.end ? 'won' : 'ran out of moves'
+  }`)
+  for (const deal of [0, 1, 2, 3, 4, 72, 132]) assert.equal(play(deal), 'won', 'deal ' + deal)
+})
+test('a lost FreeCell position is called lost instead of guessing', () => {
+  const text = freecell(`() => {
+    // Kings fill the cells and no exposed card fits on another.
+    const tops = [2, 41, 4, 43, 6, 45, 8, 47],
+      kings = [12, 25, 38, 51],
+      rest = arr(52).filter((c) => !tops.includes(c) && !kings.includes(c))
+    g = { a: tops.map((c) => [...rest.splice(0, 5), c]), cells: kings, f: [0, 0, 0, 0] }
+    g = { ...g, down: arr(8).map(() => 0), b: [], d: [], sel: [] }
+    while (!freecellThink(20));
+    return hintFor().text
+  }`)()
+  assert.match(text, /no longer be won/)
+})
+test('a FreeCell run needs enough open space to move', () => {
+  const fits = rules(
+    ['deck', 'solo'],
+    `(cells) => {
+      id = 11
+      // 5♣ 4♦ 3♣ onto 6♦
+      g = { down: [0, 0], a: [[4, 16, 2], [18]], cells, f: [0, 0, 0, 0], b: [] }
+      return soloFits(0, 0, 1)
+    }`,
+    {},
+    'let id, g;',
+  )
+  assert.equal(fits([null, null, 9, 9]), true)
+  assert.equal(fits([null, 9, 9, 9]), false)
+})

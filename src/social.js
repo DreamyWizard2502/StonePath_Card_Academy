@@ -128,6 +128,19 @@ function scScore() {
       [...values[1], g.sweep[1]].join(' / '),
   )
 }
+// Legal cards in the shedding games.
+function playable(h) {
+  let t = g.t
+  return h.filter((c) =>
+    id === 25
+      ? R(c) === 8 || R(c) === R(last(t)) || S(c) === g.suit
+      : id === 27
+        ? n99(g.n, c) <= 99
+        : !t.length
+          ? c === 19
+          : R(c) === 7 || t.some((y) => S(y) === S(c) && Math.abs(R(y) - R(c)) === 1),
+  )
+}
 function social(mode, x) {
   let { a, b, d, t, sel } = g,
     isGin = id === 2,
@@ -178,17 +191,6 @@ function social(mode, x) {
   function refill() {
     if (!d.length && t.length > 1) d.push(...shuffle(t.splice(0, t.length - 1)))
   }
-  function valid(h) {
-    return h.filter((c) =>
-      id === 25
-        ? R(c) === 8 || R(c) === R(last(t)) || S(c) === g.suit
-        : id === 27
-          ? n99(g.n, c) <= 99
-          : g.t.length === 0
-            ? c === 19
-            : R(c) === 7 || g.t.some((y) => S(y) === S(c) && Math.abs(R(y) - R(c)) === 1),
-    )
-  }
   function settle() {
     if (!a.length || !b.length) {
       finish(!a.length, 'You have ' + a.length + ' left. Your opponent has ' + b.length + '.')
@@ -207,7 +209,7 @@ function social(mode, x) {
   }
   function cpu() {
     if (settle()) return
-    let z = valid(b)
+    let z = playable(b)
     if (!z.length) {
       if (id === 27) {
         finish(true, 'Your rival cannot stay below 100.')
@@ -217,7 +219,7 @@ function social(mode, x) {
       if (id === 25 && d.length) {
         b.push(d.pop())
         g.msg = 'Rival drew one and passed.'
-      } else if (!valid(a).length) {
+      } else if (!playable(a).length) {
         finish(
           a.length === b.length ? null : a.length < b.length,
           'Both sides blocked. Fewer cards wins.',
@@ -234,7 +236,7 @@ function social(mode, x) {
       }
       if (settle()) return
     }
-    if (id === 27 && !valid(a).length) finish(false, 'You cannot stay below 100.')
+    if (id === 27 && !playable(a).length) finish(false, 'You cannot stay below 100.')
   }
   function refillIfEight() {
     if (id === 25) refill()
@@ -561,13 +563,20 @@ function social(mode, x) {
     ]
   if ([2, 28].includes(id))
     return [
-      showB + stock + hand([last(t)]) + cap('Discard pile') + hand(a, g.draw) + mine,
+      showB +
+        '<div class="hand piles">' +
+        card(d.length ? -1 : null, g.draw || g.pending ? '' : 'act(-1)', 'stock') +
+        card(last(t), g.draw || g.pending ? '' : 'act(-2)').replace(' class', ' data-drop class') +
+        '</div>' +
+        cap(d.length + ' in stock · Discard pile') +
+        hand(a, g.draw).replace(' class', (g.draw ? '' : ' data-drop') + ' class') +
+        mine,
       (isGin ? 'Deadwood · ' : 'Best suit · ') + Math.abs(game(a)),
       g.pending
         ? 'Knock to compare hands, or let your rival play.'
         : g.draw
-          ? 'Tap a card to discard.'
-          : 'Choose the top discard or draw a hidden card.',
+          ? 'Tap or drag a card to the discard pile.'
+          : 'Take the top discard or draw a hidden card.',
       g.pending
         ? action('Knock', -3) + action('Continue', -4, 'outline')
         : g.draw
@@ -583,7 +592,7 @@ function social(mode, x) {
     ]
   if (id === 23)
     return [
-      rival + stock + hand(a, !g.cpu) + mine,
+      '<div data-drop>' + rival + '</div>' + stock + hand(a, !g.cpu) + mine,
       'Books · ' + g.books.join(' / '),
       g.cpu ? 'Your rival asks next.' : 'Choose a rank in your hand to request all matching cards.',
       g.cpu ? action('Rival’s turn', -1) : '',
@@ -592,10 +601,11 @@ function social(mode, x) {
   if (id === 24)
     return [
       cap('Pick from your rival') +
-        '<div class=hand>' +
+        '<div class="hand">' +
         b.map((c, i) => card(-1, 'act(' + i + ')')).join('') +
-        '</div>' +
+        '</div><div data-drop>' +
         hand(a) +
+        '</div>' +
         mine,
       'Avoid the queen',
       'Draw a face-down card. Pairs disappear automatically.',
@@ -605,7 +615,9 @@ function social(mode, x) {
   if (id === 26)
     return [
       rival +
+        '<div data-drop>' +
         hand(t) +
+        '</div>' +
         cap('Table · J = 8, Q = 9, K = 10') +
         hand(a, !g.choices) +
         cap(
@@ -624,7 +636,7 @@ function social(mode, x) {
         : '',
       'The 7♦ scores its own point. For primiera, collect one strong card per suit. Sevens beat sixes, then aces, 5, 4, 3, 2 and courts.',
     ]
-  let z = valid(a),
+  let z = playable(a),
     rows =
       id === 29
         ? arr(4)
@@ -636,7 +648,9 @@ function social(mode, x) {
         : ''
   return [
     rival +
+      '<div data-drop>' +
       (rows || hand(t.slice(-1))) +
+      '</div>' +
       (id === 25
         ? cap('Active suit ' + suits[g.suit])
         : id === 27

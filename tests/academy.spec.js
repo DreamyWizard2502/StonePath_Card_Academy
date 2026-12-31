@@ -29,9 +29,14 @@ test('all four labs show feedback', async ({ page }) => {
 })
 test('guided blackjack records a result', async ({ page }) => {
   await button(page, 'Start lesson').click()
+  await expect(page.getByRole('heading', { name: 'Meet the deck' })).toBeVisible()
+  await button(page, 'I know cards, skip to Blackjack').click()
+  const next = page.getByRole('button', { name: /^(Next →|Skip)$/ })
+  while (await next.count()) await next.click()
   await button(page, 'You bust').click()
-  await button(page, 'Guided play →').click()
-  await expect(page.locator('.stage')).toBeVisible()
+  await button(page, 'Play with coaching →').click()
+  // The lesson stays on screen until the game has loaded.
+  await expect(page.locator('.felt:not(.lesson)')).toBeVisible()
   if (await button(page, 'Stand').count()) await button(page, 'Stand').click()
   await button(page, 'Progress').click()
   await expect(page.locator('.statusline')).toContainText('1 finished')
@@ -69,25 +74,45 @@ for (const width of [390, 820, 1440]) {
           name,
         ).toBeLessThanOrEqual(width + 1)
         if (mode === 'Learn') {
-          await button(page, 'Step-by-step walkthrough').click()
-          const dialog = page.locator('dialog[open]')
-          await expect(dialog).toBeVisible()
-          const frames = await dialog.evaluate((d) => {
+          // Walk every step: words, a table that fits, and practice taps that can be solved.
+          const steps = await page.evaluate(async () => {
             const result = []
-            for (let i = 0; i < 4; i++) {
-              result.push([
-                d.querySelector('.eyebrow').textContent,
-                d.scrollWidth <= d.clientWidth + 1,
-                d.querySelector('p').textContent.length > 30,
-              ])
-              d.querySelector('#next').click()
+            showLesson(id, true)
+            for (let i = 0; i < course.length; i++) {
+              goStep(i)
+              const felt = document.querySelector('.felt').getBoundingClientRect()
+              const inside = [...document.querySelectorAll('.felt .card')].every((c) => {
+                const r = c.getBoundingClientRect()
+                return (
+                  r.width &&
+                  c.offsetParent &&
+                  r.left >= felt.left - 60 &&
+                  r.right <= felt.right + 60
+                )
+              })
+              const asks = course[i].s?.[2].includes('!')
+              if (asks) document.querySelector('.felt [onclick^="lessonTap(true"]').onclick()
+              if (!course[i].s) document.querySelector('#choices [onclick*="true"]').onclick()
+              result.push({
+                title: document.querySelector('.aside h2').textContent,
+                words: document.querySelector('.say').textContent.length > 15,
+                inside,
+                wide: document.documentElement.scrollWidth > innerWidth + 1,
+                solved: !asks || !!document.querySelector('#feedback .note'),
+              })
             }
             return result
           })
-          expect(frames, name).toEqual(
-            [1, 2, 3, 4].map((i) => ['Worked example · Step ' + i + ' of 4', true, true]),
-          )
-          await expect(dialog).toHaveCount(0)
+          expect(steps.length, name).toBeGreaterThan(9)
+          expect(steps[0].title).toBe('Meet the deck')
+          for (const step of steps)
+            expect(step, name + ': ' + step.title).toMatchObject({
+              words: true,
+              inside: true,
+              wide: false,
+              solved: true,
+            })
+          await expect(page.getByRole('button', { name: 'Play with coaching →' })).toBeVisible()
         }
         expect(errors, name).toEqual([])
         await page.goto('/')

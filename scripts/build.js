@@ -5,6 +5,10 @@ import { join, extname } from 'node:path'
 const source = 'src',
   out = 'dist'
 await rm(out, { recursive: true, force: true })
+// Loaded when a game, lesson or lab opens. Everything else counts toward the first visit.
+const lazy = ['solo', 'social', 'tricks', 'labs', 'audio', 'learn', 'motion', 'hints'].map(
+  (name) => name + '.js',
+)
 let initial = 0,
   all = 0
 for (const folder of ['', 'classics']) {
@@ -28,12 +32,8 @@ for (const folder of ['', 'classics']) {
     await writeFile(join(out, name), bytes)
     const size = gzipSync(bytes).length
     all += size
-    if (
-      !folder &&
-      !['solo.js', 'social.js', 'tricks.js', 'labs.js', 'audio.js', 'walk.js'].includes(name)
-    )
-      initial += size
+    if (!folder && !lazy.includes(name)) initial += size
   }
 }
 console.log('Gzip bytes (individual files)', { initial, all })
-if (initial > 20000 || all > 56000) throw new Error('Exceeded static asset budget')
+if (initial > 21000 || all > 84000) throw new Error('Exceeded static asset budget')

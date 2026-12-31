@@ -9,6 +9,36 @@ function openP(i) {
   let u = sum(a.slice(0, j + 1)) + (id === 16 && j < 2 ? i + Math.floor(i / (j + 1)) : i)
   return g.t[u] == null && g.t[u + 1] == null
 }
+// Stacks in Klondike and FreeCell. 0–8 columns, 9 waste, 10–13 cells, 20–23 foundations.
+function stackAt(i) {
+  return i === 9 ? g.b : i >= 10 ? [g.cells[i - 10]] : g.a[i]
+}
+// Cards from y to the end of a stack, when they may travel together.
+function runAt(x, y) {
+  let part = (stackAt(x) || []).slice(y)
+  if (!part.length || part[0] == null) return []
+  if (x >= 9) return part.length === 1 ? part : []
+  if (y < g.down[x]) return []
+  return part.every((c, i) => !i || (R(part[i - 1]) === R(c) + 1 && red(part[i - 1]) !== red(c)))
+    ? part
+    : []
+}
+function soloFits(x, y, to) {
+  let part = runAt(x, y),
+    kl = id === 3
+  if (!part.length || x === to || to === 9) return false
+  let c = part[0]
+  if (to >= 20) return part.length === 1 && S(c) === to - 20 && R(c) === g.f[to - 20] + 1
+  if (to >= 10) return !kl && part.length === 1 && g.cells[to - 10] == null
+  let over = last(g.a[to])
+  if (!kl) {
+    // A run moves card by card through empty cells and columns, so space limits its length.
+    let open = g.cells.filter((v) => v == null).length + (x >= 10 ? 1 : 0),
+      gaps = g.a.filter((h, i) => !h.length && i !== to).length
+    if (part.length > (open + 1) * 2 ** gaps) return false
+  }
+  return over == null ? !kl || R(c) === 13 : R(over) === R(c) + 1 && red(over) !== red(c)
+}
 function solo(mode, x, y) {
   let d = g.d,
     a = g.a,
@@ -45,12 +75,12 @@ function solo(mode, x, y) {
   const fn = (i, j = 0) => 'act(' + i + ',' + j + ')',
     draw = () =>
       row(
-        card(d.length ? -1 : null, d.length ? fn(-1) : '') +
+        card(d.length ? -1 : null, d.length ? fn(-1) : '', 'stock') +
           cap(d.length + ' left') +
           card(
             last(b),
             b.length && [3, 12].includes(id) ? fn(9) : '',
-            (id === 12 ? sel[0] === 9 && sel[1] === 0 : sel[0] === 9) ? 'pick' : '',
+            'waste' + ((id === 12 ? sel[0] === 9 && sel[1] === 0 : sel[0] === 9) ? ' pick' : ''),
           ),
       ),
     empty = (i) => card(null, fn(i)),
@@ -68,46 +98,42 @@ function solo(mode, x, y) {
         g.sel = []
         return
       }
-      let pile = (i) => (i === 9 ? b : i >= 10 ? [g.cells[i - 10]] : a[i]),
-        src = sel.length ? pile(sel[0]) : [],
-        z = src[sel[1]],
-        target = x >= 20 ? null : pile(x)
-      if (z != null) {
-        let part = src.slice(sel[1]),
-          dest = last(target || []),
-          ok =
-            x >= 20
-              ? part.length === 1 && S(z) === x - 20 && R(z) === f[x - 20] + 1
-              : x >= 10
-                ? part.length === 1 && dest == null
-                : x === 9
-                  ? false
-                  : dest == null
-                    ? !kl || R(z) === 13
-                    : R(dest) === R(z) + 1 && red(z) !== red(dest)
-        if (sel[0] !== x && ok) {
+      if (sel.length) {
+        let [from, at] = sel
+        if (soloFits(from, at, x)) {
+          let src = stackAt(from),
+            part = runAt(from, at)
           if (x >= 20) f[x - 20]++
-          else if (x >= 10) g.cells[x - 10] = z
+          else if (x >= 10) g.cells[x - 10] = part[0]
           else a[x].push(...part)
-          if (sel[0] >= 10) g.cells[sel[0] - 10] = null
+          if (from >= 10) g.cells[from - 10] = null
           else {
-            src.splice(sel[1])
-            if (sel[0] !== 9 && src.length && src.length === g.down[sel[0]]) g.down[sel[0]]--
+            src.splice(at)
+            if (from !== 9 && src.length && src.length === g.down[from]) g.down[from]--
           }
           g.sel = []
           if (sum(f) === 52) finish(true, 'All four suits are complete.')
           return
         }
-        if (x === sel[0]) {
+        if (x === from) {
           g.sel = []
           return
         }
-        g.msg =
-          'That destination does not fit. Build down in opposite colors or up by suit on a foundation.'
       }
       if (x === 9) y = b.length - 1
-      if (target && target[y] != null && (kl || y === target.length - 1)) g.sel = [x, y]
-      else g.sel = []
+      if (x < 20 && runAt(x, y).length) g.sel = [x, y]
+      else {
+        g.sel = []
+        g.msg = !sel.length
+          ? x < 9 && a[x].length
+            ? 'Those cards are out of order, so they cannot move together yet.'
+            : ''
+          : x >= 20
+            ? 'Foundations build up in one suit, ace first.'
+            : kl && !a[x]?.length
+              ? 'Only a king can start an empty column.'
+              : 'That does not fit. Go down one rank and switch color.'
+      }
       return
     }
     if (id === 22) {
@@ -117,6 +143,7 @@ function solo(mode, x, y) {
       }
       if (sel.includes(x) || sel.length === 2 || t[x] == null) return
       sel.push(x)
+      g.seen = [...new Set([...(g.seen || []), x])]
       if (sel.length === 2) {
         g.n++
         if (R(t[x]) === R(t[sel[0]])) {
@@ -237,16 +264,19 @@ function solo(mode, x, y) {
   }
   let stock = action('Draw', -1, 'primary', !d.length)
   if (kl || id === 11) {
-    let top = row(
+    let top =
+      '<div class="top" style="--cols:' +
+      (kl ? 7 : 8) +
+      '">' +
       (kl
-        ? draw()
+        ? card(d.length ? -1 : null, d.length || b.length ? fn(-1) : '', 'stock') +
+          card(last(b), b.length ? fn(9) : '', 'waste' + (sel[0] === 9 ? ' pick' : '')) +
+          cap(d.length + ' left')
         : g.cells.map((c, i) => card(c, fn(10 + i), sel[0] === 10 + i ? 'pick' : '')).join('')) +
-        f
-          .map((v, i) =>
-            v ? card(13 * i + v - 1, fn(20 + i)) : btn(suits[i], fn(20 + i), 'blank'),
-          )
-          .join(''),
-    )
+      f
+        .map((v, i) => (v ? card(13 * i + v - 1, fn(20 + i)) : btn(suits[i], fn(20 + i), 'blank')))
+        .join('') +
+      '</div>'
     let stacks =
       '<div class=stack>' +
       a
@@ -268,12 +298,11 @@ function solo(mode, x, y) {
       '</div>'
     return [
       top + stacks + cap('Foundations · ' + sum(f) + ' / 52'),
-      sel.length ? 'Choose a destination' : 'Build the suits',
+      'Build the suits',
       kl
-        ? 'Tap a card, then the pile to move it to. Turn over stock when needed.'
-        : 'Move one exposed card at a time. The four left slots temporarily hold cards.',
-      (kl ? action(d.length ? 'Draw' : 'Recycle', -1, 'primary', !d.length && !b.length) : '') +
-        action('Clear selection', -3, 'outline', !sel.length),
+        ? 'Drag cards where you want them, or tap a card and then a pile. Double-tap sends a card home.'
+        : 'Drag cards where you want them, or tap a card and then a pile. The four left slots hold one card each.',
+      kl ? action(d.length ? 'Draw' : 'Recycle', -1, 'primary', !d.length && !b.length) : '',
       'Start foundations with aces. ' +
         (kl
           ? 'Expose hidden cards before drawing.'
@@ -284,7 +313,9 @@ function solo(mode, x, y) {
     let mem = id === 22
     return [
       cap(mem ? 'Find pairs · ' + g.score + ' / 12' : 'Place this card') +
-        (mem || g.n === 25 ? '' : hand([last(d)])) +
+        (mem || g.n === 25
+          ? ''
+          : card(last(d), '', 'stock current').replace('<div', '<div data-drag')) +
         '<div class=boardgrid style="--cols:' +
         (mem ? 6 : 5) +
         '">' +
@@ -400,65 +431,4 @@ function solo(mode, x, y) {
       : 'Play a neighboring rank onto the waste. Kings and aces connect.',
     stock,
   ]
-}
-function soloTip() {
-  let { a, b, t, f, d } = g
-  if (id === 11 || id === 3) {
-    let cards = a
-      .map(last)
-      .concat(g.cells, last(b))
-      .filter((c) => c != null)
-    let c = cards.find((c) => f[S(c)] + 1 === R(c))
-    if (c != null)
-      return (
-        'Try moving ' +
-        face(c) +
-        ' onto the ' +
-        suits[S(c)] +
-        ' foundation. It is next in sequence.'
-      )
-    for (let v of cards) {
-      let onto = a.map(last).find((y) => y != null && R(y) === R(v) + 1 && red(v) !== red(y))
-      if (onto != null)
-        return (
-          'You can place ' +
-          face(v) +
-          ' on ' +
-          face(onto) +
-          '. Descend one rank and alternate colors.'
-        )
-    }
-  }
-  if (id === 12) {
-    let z = t.filter((v, i) => v != null && openP(i))
-    if (b.length) z.push(last(b))
-    for (let v of z) {
-      if (R(v) === 13) return 'The ' + face(v) + ' can be removed alone.'
-      let y = z.find((c) => R(c) + R(v) === 13)
-      if (y != null) return 'Try ' + face(v) + ' with ' + face(y) + '. Their values add to 13.'
-    }
-    return 'No exposed pair adds to 13. Try the stock.'
-  }
-  if (id === 13 || id === 16) {
-    let v = (id === 13 ? a.map(last) : t.filter((c, i) => c != null && openP(i))).find(
-      (c) => c != null && [1, id === 16 ? 12 : 1].includes(Math.abs(R(c) - R(last(b)))),
-    )
-    return v != null
-      ? 'Try ' + face(v) + ' on ' + face(last(b)) + '. They are adjacent ranks.'
-      : 'No exposed card fits. Draw another.'
-  }
-  if (id === 14) {
-    for (let v of a.map(last).filter((x) => x != null)) {
-      let y = a.map(last).find((c) => c != null && S(c) === S(v) && H(c) > H(v))
-      if (y != null)
-        return 'Discard ' + face(v) + '. The ' + face(y) + ' is higher in the same suit.'
-    }
-    return 'No top card is dominated. Move to an empty column or deal again.'
-  }
-  if (id === 15) {
-    for (let n of [3, 1])
-      for (let i = n; i < a.length; i++)
-        if (R(a[i]) === R(a[i - n]) || S(a[i]) === S(a[i - n]))
-          return 'Try moving ' + face(a[i]) + ' onto ' + face(a[i - n]) + ', ' + n + ' to the left.'
-  }
 }

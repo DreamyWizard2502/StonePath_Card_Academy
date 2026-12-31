@@ -36,7 +36,7 @@ function target({ i, n }) {
     if (i === 11) {
       const cell = Math.floor(n / 2) % 4
       if (n < 8) b = s.length ? move(10 + cell) : move(0, a[0].length - 1)
-      else b = n % 2 ? named('Clear selection') : move(10 + cell)
+      else b = move(10 + cell) // Pick up, then tap again to put down.
     }
     if (i === 15) {
       let x = a.findIndex((c, j) =>
@@ -146,7 +146,13 @@ for (const [width, height, touch] of [
               break
             }
             if (p.wait) {
-              if (++wait > 80) throw Error('Stalled ' + name)
+              if (++wait > 80)
+                throw Error(
+                  'Stalled ' +
+                    name +
+                    ' at ' +
+                    (await page.locator('main').innerText()).slice(0, 160),
+                )
               await page.waitForTimeout(20)
               continue
             }

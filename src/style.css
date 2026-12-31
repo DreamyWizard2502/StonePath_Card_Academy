@@ -58,9 +58,17 @@ select {
 }
 button {
   justify-content: center;
-  transition: 0.15s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.12s;
 }
-button:hover {
+button:not(.card, .blank, nav *):active:not(:disabled) {
+  transform: scale(0.97);
+}
+button:where(:not(.card)):hover {
   background: #1234290e;
 }
 button:disabled {
@@ -445,12 +453,7 @@ select,
   place-items: center;
   color: var(--gold);
 }
-.card:disabled {
-  opacity: 1;
-  filter: brightness(0.67);
-}
-.card.pick,
-.card:hover:not(:disabled):is(button) {
+.card.pick {
   background: #fff7df;
   box-shadow: 0 0 0 3px #eeb452;
   transform: translateY(-6px);
@@ -483,9 +486,22 @@ select,
 .pile > * + * {
   margin-top: calc(-1 * var(--cw) * 1.03);
 }
-.stack,
+.pile > .back + * {
+  margin-top: calc(-1 * var(--cw) * 1.2);
+}
 .sol {
+  --cw: clamp(44px, 5.7vw, 84px);
+}
+.sol.wide {
   --cw: clamp(40px, 4.7vw, 64px);
+}
+/* Stock, waste and foundations sit on the same columns as the piles below. */
+.top {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cw));
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
 }
 .sol .card,
 .sol .blank {
@@ -908,6 +924,7 @@ dialog::backdrop {
   }
   .solrow,
   .stack,
+  .top,
   .boardgrid {
     gap: 3px;
   }
@@ -1033,10 +1050,6 @@ dialog::backdrop {
 }
 .artwork:hover img {
   transform: scale(1.04);
-}
-.tile {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 340px;
 }
 :focus-visible {
   outline: 3px solid #bc7830;
