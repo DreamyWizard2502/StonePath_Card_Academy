@@ -162,11 +162,13 @@ test('a solitaire offers to finish only when the win is certain, and then always
       } else g.cells = [left.pop(), null, left.pop(), null]
       left.sort((x, y) => R(y) - R(x)).forEach((c) => pick(g.a).push(c))
       const open = canFinish()
+      // A king blocks only when it lands on a lower card, not on an empty column or a king.
+      const buried = g.a.find((h) => h.length && R(last(h)) < R(12))
       if (id === 3) g.down[0] = 1
-      else g.a[0].push(12)
+      else buried.push(12)
       const blocked = canFinish()
       if (id === 3) g.down[0] = 0
-      else g.a[0].pop()
+      else buried.pop()
       let moves = 0
       while (canFinish() && moves++ < 60) sendHome()
       return [open, blocked, g.end, moves].join()
