@@ -270,3 +270,8 @@
 .off.upper small {
   inset: auto 0 2px;
 }
+/* Dark numbers on cream checkers. */
+.bgpoint:not(.off):has(.mine):not(:has(.theirs)) > small {
+  color: #2d1708;
+  text-shadow: 0 0 3px #fff8e6;
+}

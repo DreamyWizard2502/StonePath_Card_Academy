@@ -7,6 +7,13 @@ const diceGames = {
   204: ship,
   205: chicago,
   206: liar,
+  207: pokerDice,
+  208: yacht,
+  209: bunco,
+  210: threesGame,
+  211: ceelo,
+  212: boston,
+  213: mexico,
 }
 function dice(mode, x, y) {
   if (mode === 'play') g.msg = ''

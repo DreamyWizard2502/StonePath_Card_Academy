@@ -1,4 +1,4 @@
-// Games of combinations: Yacht, Shut the Box and Ship, Captain, Crew.
+// Games of combinations: Yacht, Generala, Shut the Box and Ship, Captain, Crew.
 const boxes = [
   'Ones',
   'Twos',
@@ -47,14 +47,10 @@ const join5 = (a, b) => {
   if (!joined.has(k)) joined.set(k, [...(a + b)].sort().join(''))
   return joined.get(k)
 }
-// Look at every way to keep dice and every way the rest can land.
-function yachtPlan(d, rolls, open) {
-  const digits = (key) => [...key].map(Number),
-    fill = (key) => {
-      const box = best(open, (b) => yachtScore(digits(key), b) - usual[b])
-      return { box, v: yachtScore(digits(key), box) - usual[box] }
-    }
-  let value = new Map([...throws[5].keys()].map((key) => [key, fill(key).v]))
+// Look at every way to keep dice and every way the rest can land. worth says how good five sorted
+// dice are at the end. Returns the numbers to keep, which are all five when it is time to stop.
+function bestHold(d, rolls, worth) {
+  let value = new Map([...throws[5].keys()].map((key) => [key, worth(key)]))
   const kept = new Map()
   const keep = (key) => {
     // The average result of keeping these dice and rolling the others once.
@@ -68,19 +64,50 @@ function yachtPlan(d, rolls, open) {
   const parts = (key) => [
     ...new Set(arr(32).map((m) => [...key].filter((_, i) => (m >> i) & 1).join(''))),
   ]
-  const now = [...d].sort().join('')
-  if (!rolls) return { box: fill(now).box }
   for (let r = 1; r < rolls; r++) {
     const next = new Map([...value.keys()].map((key) => [key, Math.max(...parts(key).map(keep))]))
     value = next
     kept.clear()
   }
-  const hold = best(parts(now).reverse(), keep)
-  return hold.length === 5 ? { box: fill(now).box } : { hold }
+  const now = [...d].sort().join('')
+  return rolls ? best(parts(now).reverse(), keep) : now
+}
+// Generala is the South American cousin. A combination in the first roll is called served.
+const generalaBoxes = [...boxes.slice(0, 6), 'Straight', 'Full house', 'Poker', 'Generala'],
+  generalaUsual = [2, 5, 8, 12, 15, 19, 9, 13, 14, 5]
+function generalaScore(d, box, served) {
+  const n = arr(7).map((v) => d.filter((x) => x === v).length),
+    top = Math.max(...n),
+    text = [...d].sort().join('')
+  if (box < 6) return n[box + 1] * (box + 1)
+  const made = [
+    text === '12345' || text === '23456',
+    n.includes(3) && n.includes(2),
+    top > 3,
+    top === 5,
+  ][box - 6]
+  return made ? (box - 4) * 10 + (served && box < 9 ? 5 : 0) : 0
 }
 const yacht = {
+  names: () => (id === 208 ? generalaBoxes : boxes),
+  // What the dice on the table bring in a box. They are served if this was the first roll.
+  worth: (b, d = g.dice, served = g.rolls === 2) =>
+    id === 208 ? generalaScore(d, b, served) : yachtScore(d, b),
+  plan(w) {
+    const open = this.open(w),
+      norm = id === 208 ? generalaUsual : usual,
+      gain = (d, served) => (b) => this.worth(b, d, served) - norm[b],
+      fill = () => ({ box: best(open, gain(g.dice)) })
+    // A served combination is worth taking at once.
+    if (id === 208 && g.rolls === 2 && open.some((b) => b > 5 && b < 9 && this.worth(b)))
+      return { box: best(open, (b) => this.worth(b)) }
+    const hold = bestHold(g.dice, g.rolls, (key) =>
+      Math.max(...open.map(gain([...key].map(Number), false))),
+    )
+    return hold.length === 5 ? fill() : { hold }
+  },
   init() {
-    g.card = [Array(12).fill(null), Array(12).fill(null)]
+    g.card = [0, 1].map(() => this.names().map(() => null))
     g.turn = 0
     this.ready()
   },
@@ -89,16 +116,21 @@ const yacht = {
     g.sel = []
     g.rolls = 3
   },
-  open: (w) => arr(12).filter((b) => g.card[w][b] == null),
+  open: (w) => arr(g.card[w].length).filter((b) => g.card[w][b] == null),
   throwDice(keep) {
     g.dice = arr(5).map((i) => (g.dice.length && keep.includes(i) ? g.dice[i] : roll()))
     g.kept = keep
     g.rolls--
     g.rolled = true
+    if (id === 208 && g.rolls === 2 && g.dice.every((n) => n === g.dice[0]))
+      finish(
+        !g.turn,
+        `${g.turn ? 'Your rival' : 'You'} rolled five alike in one throw. A served generala wins the game on the spot.`,
+      )
   },
   write(w, box) {
-    g.card[w][box] = yachtScore(g.dice, box)
-    g.log = `${w ? 'Your rival' : 'You'} scored ${g.card[w][box]} in ${boxes[box].toLowerCase()}.`
+    g.card[w][box] = this.worth(box)
+    g.log = `${w ? 'Your rival' : 'You'} scored ${g.card[w][box]} in ${this.names()[box].toLowerCase()}.`
     this.ready()
     if (w && !this.open(1).length) {
       const [a, b] = g.card.map((c) => sum(c))
@@ -125,7 +157,7 @@ const yacht = {
   step() {
     g.auto = 950
     if (!g.dice.length) return this.throwDice([])
-    const plan = yachtPlan(g.dice, g.rolls, this.open(1))
+    const plan = this.plan(1)
     if (plan.box != null) return this.write(1, plan.box)
     this.throwDice(this.spots(plan.hold))
   },
@@ -150,12 +182,12 @@ const yacht = {
       : arr(5)
           .map(() => die(0))
           .join('')
-    const sheet = boxes
+    const sheet = this.names()
       .map((name, b) => {
         const v = g.card[0][b]
         return `<div class="boxrow"><span>${name}</span>${
           v == null && live
-            ? `<button class="fill" aria-label="${name}: score ${yachtScore(g.dice, b)}" onclick="act(${20 + b})">${yachtScore(g.dice, b)}</button>`
+            ? `<button class="fill" aria-label="${name}: score ${this.worth(b)}" onclick="act(${20 + b})">${this.worth(b)}</button>`
             : `<b>${v ?? ''}</b>`
         }<b class="rival">${g.card[1][b] ?? ''}</b></div>`
       })
@@ -169,7 +201,8 @@ const yacht = {
           ? `${g.rolls} roll${g.rolls === 1 ? '' : 's'} left`
           : 'Your turn',
       !g.dice.length
-        ? (g.log || 'Fill twelve boxes, one per turn.') + (mine ? ' Roll all five dice.' : '')
+        ? (g.log || `Fill ${id === 208 ? 'ten' : 'twelve'} boxes, one per turn.`) +
+          (mine ? ' Roll all five dice.' : '')
         : !mine
           ? g.log || ''
           : g.rolls
@@ -187,13 +220,13 @@ const yacht = {
   },
   hint() {
     if (!g.dice.length) return { text: 'Roll all five to begin.', from: '9' }
-    const plan = yachtPlan(g.dice, g.rolls, this.open(0))
+    const plan = this.plan(0)
     if (plan.box != null) {
-      const n = yachtScore(g.dice, plan.box)
+      const n = this.worth(plan.box)
       return {
         text: n
-          ? `Write ${n} in ${boxes[plan.box].toLowerCase()}. That beats what the box usually brings.`
-          : `Give up ${boxes[plan.box].toLowerCase()} with a zero. It costs you the least.`,
+          ? `Write ${n} in ${this.names()[plan.box].toLowerCase()}. That beats what the box usually brings.`
+          : `Give up ${this.names()[plan.box].toLowerCase()} with a zero. It costs you the least.`,
         from: String(20 + plan.box),
       }
     }

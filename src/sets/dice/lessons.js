@@ -1,5 +1,6 @@
 // Dice lessons for someone who has never rolled for points. app/learn.js explains the format.
-// 1 to 6 are dice, ? is a die under a cup, f7 is an open flap and x7 a closed one.
+// 1 to 6 are dice, 9 10 J Q K A are poker dice, ? is a die under a cup, f7 is an open flap or a
+// number to tap, and x7 a closed flap.
 Object.assign(lessons, {
   200: `
 The goal|You and one rival take turns with a single die. The first to bank 100 points wins.|6 / [First to 100]
@@ -86,6 +87,92 @@ What is likely?|A given number or a wild 1 comes up on one die in three. With te
 Try it|Nine dice are hidden and you hold these. Tap the face where a high bid is safest.|You: !5 !5 !5 1 2|You have four 5s with the wild 1. Add about three from the others, and a bid of six is fair.
 A good habit|Tell the truth most of the time, and bluff now and then. If nobody ever catches you lying, you are not lying enough.|You: 4 4 1 2 6 / [Say five 4s and look relaxed]
 `,
+  207: `
+The goal|Make a better poker hand than your rival with five dice. Win three hands and you win the game.|A A A K K
+The faces|Poker dice have letters instead of dots. The 9 is the lowest, then 10, jack, queen, king, and the ace is the highest.|9 10 J Q K A
+No such dice?|Ordinary dice work too. Call the 6 an ace, the 5 a king, the 4 a queen, the 3 a jack, the 2 a ten and the 1 a nine.|Ace: A / King: K / Nine: 9
+Three rolls|Roll all five. Keep the dice you like and roll the others, up to three rolls in all. You may stop sooner.|Keep: *K *K / Roll again: 9 10 J
+Alike is good|A pair is two alike. Better is two pairs, and better still three of a kind.|Pair: *Q *Q 9 J A / Two pairs: *Q *Q *9 *9 A / Three: *Q *Q *Q 9 A
+The big hands|A straight is five in a row. A full house is three and two. Above that come four of a kind and five of a kind.|Straight: 9 10 J Q K / Full house: A A A 9 9 / Four: J J J J 10
+Which one goes?|You have three kings. Tap a die you should roll again.|K K K !9 !J|Keep the three kings and roll both others. A fourth king, or a pair for a full house, would be lovely.
+Equal hands|If both of you have the same kind of hand, the higher faces win. Two aces beat two kings.|You: *A *A 9 10 J / Rival: K K Q J 10
+Going second|The loser of a hand starts the next one. If you roll second you know what you have to beat, so stop as soon as you are ahead.|Rival: 10 10 9 J K / You: *Q *Q 9 10 A / [You are ahead: stand]
+A good habit|Keep what is alike and roll the rest. Chasing a straight with three dice missing almost never works.|Keep: *J *J / Roll again: 9 10 Q
+`,
+  208: `
+The goal|Fill a score sheet with ten boxes, one each turn. The highest total wins. If you know Yacht, you are halfway there.|5 5 5 5 5
+Your turn|Roll five dice. Keep the ones you like and roll the others, up to three rolls. Then you have to fill one box.|Keep: *4 *4 / Roll again: 1 2 6
+Ones to sixes|Six boxes are for single numbers. Add up the dice with that number.|*6 *6 *6 2 3 / [Sixes: 18]
+Straight|Five in a row, from 1 to 5 or from 2 to 6. It is worth 20.|1 2 3 4 5 / [20]
+Full house|Three of one number and two of another. It is worth 30, whatever the numbers are.|2 2 2 1 1 / [30]
+Poker|Four alike are called poker. They are worth 40.|*3 *3 *3 *3 6 / [40]
+Generala|Five alike is a generala. It is worth 50, and it is rare.|4 4 4 4 4 / [50]
+Served|Get a straight, a full house or poker in your very first roll and it is served. That is 5 points more. A served generala wins the whole game at once.|First roll: 2 3 4 5 6 / [Straight: 20 + 5]
+Try it|You have rolled once and want poker. Tap a die you should roll again.|6 6 6 !2 !4|Keep the three sixes and roll both others. You need just one more six.
+Bad turns|If nothing fits, you still have to fill a box, even with a zero. Choose one that costs you little.|1 3 4 4 6 / [Ones: 1 is a small price]
+A good habit|Poker and the full house are worth far more than most number boxes. With three alike, go for them while those boxes are open.|Keep: *2 *2 *2 / [30 or 40 points, not 6]
+`,
+  209: `
+The goal|Six rounds, and each has its own number. Win more rounds than your rival.|Round 1: 1 1 1 / Round 2: 2 2 2
+Three dice|You roll three dice at once.|? ? ?
+Your number|In round one you want ones, in round two twos, and so on up to six. Each die with that number is a point.|Round 4: *4 2 *4 / [2 points]
+Keep going|As long as you score, you roll again. When a roll gives you nothing, the dice go to your rival.|Round 4: 1 3 6 / [Nothing: pass the dice]
+Bunco!|All three dice show the number of the round. That is a bunco and worth 21 points. At a party you have to shout it.|Round 4: *4 *4 *4 / [Bunco! 21 points]
+Three others|Three alike of some other number are worth 5 points.|Round 4: 2 2 2 / [5 points]
+Try it|It is round five. Tap a die that scores.|!5 3 !5|Each five is one point, so this roll is worth two.
+Winning a round|The first to reach ten takes the round. So a bunco wins it at once.|[You: 10. Rival: 7. The round is yours]
+How it is really played|Bunco is a party game for twelve people at three tables, with partners and prizes. Their rounds go to 21.|3 3 3
+A good habit|There is nothing to decide here, so enjoy the noise. About four rolls in ten have at least one of your number.|6 *2 5
+`,
+  210: `
+The goal|Roll low. Five dice, and the lowest total wins. But threes are special.|1 3 3 1 3
+Threes are free|A three counts as zero. Every other die counts its own number.|*3 *3 1 2 5 / [0 + 0 + 1 + 2 + 5 = 8]
+Roll and keep|Roll all five. Then set aside at least one. You cannot change it any more.|Set aside: *3 / Roll again: 2 5 6 4
+Again and again|Roll what is left and set aside at least one again. Go on until all five are down.|Set aside: 3 3 / Roll again: ? ? ?
+Try it|Tap the best die to keep.|5 !3 2 6 4|The three costs you nothing. Keep it and roll the other four.
+No three?|You still have to keep one. Take the cheapest.|4 *1 5 6 / [1 point]
+How many to keep?|Keep every three. Roll everything else again, even a one, because each new roll is another chance for a three.|Keep: *3 *3 / Roll again: 1 6 5
+The last die|The last die has to be taken as it comes. On average it costs three.|Set aside: 3 3 1 3 / Last one: ?
+Five rounds|Your totals are added up. After five rounds the lower sum wins.|[You: 31. Rival: 36. You win]
+A good habit|No three in the roll? Then keep only the cheapest die, never two. The more dice you still roll, the better your chances.|Keep: *1 / Roll again: 1 2 5 6
+`,
+  211: `
+The goal|Roll three dice and get a better result than your rival. Win five rounds.|4 5 6
+The best roll|4-5-6 beats everything. The game is often called by that name.|*4 *5 *6 / [The best]
+Three alike|Next come three of a kind. Three sixes are the highest and three ones the lowest.|6 6 6 / 2 2 2
+A point|With a pair, the third die is your point. Here the pair is two twos, so the point is 5.|2 2 *5 / [Point 5]
+Read it|Tap the die that is the point.|4 4 !6|The fours are a pair, so the six is your point. That is the best point there is.
+The worst roll|1-2-3 loses to everything.|1 2 3 / [The worst]
+Nothing?|If a roll has no pair and is none of these, it does not count. Roll again until you get something.|2 4 6 / [Roll again]
+Who wins?|Compare the two results. A point of 5 beats a point of 3, and any three of a kind beats any point.|You: 1 1 *5 / Rival: 6 6 *3
+A tie|If both are equal, nobody scores and you play the next round.|You: 2 2 *4 / Rival: 5 5 *4
+A good habit|Look at the odd die, not at the pair. Two sixes with a one is a point of just 1.|6 6 *1 / [Point 1]
+`,
+  212: `
+The goal|Three rolls, and the highest die stays each time. The higher total wins the round. Win three rounds.|6 5 4 / [15]
+First roll|Roll three dice. The highest one stays on the table.|*6 2 3
+Second roll|Roll the other two. Again the higher one stays.|Stays: 6 / You rolled: 1 *4
+Third roll|Roll the last die. It counts whatever it is.|Stays: 6 4 / You rolled: *3
+Add them up|The three dice together are your total.|6 4 3 / [13]
+Try it|This is your first roll. Tap the die that stays.|2 !5 1|The five is the highest, so it stays.
+Two alike|If the highest number comes twice, only one of them stays. You roll the other again.|*6 6 2
+Winning|The higher total wins the round. If both are equal, nobody gets it.|You: 6 4 3 / [13] / Rival: 5 4 2 / [11]
+All luck|You never have to choose here. That makes it a good first dice game for children, and good practice in adding.|? ? ?
+A good habit|The first die is nearly always high, because you pick the best of three. On average a total is about 13.|5 5 3 / [13]
+`,
+  213: `
+The goal|Do not be the lowest. The lowest roll of each round loses a life, and the last player with lives wins.|You: 5 3 / Ana: 6 1 / Ben: 3 2
+Read your roll|Two dice make a number. The higher die goes first, so a 3 and a 5 are fifty-three.|5 3 / [53]
+Doubles|Doubles beat every ordinary number. Double six is the best of them.|6 6 / 2 2 / [Both beat 65]
+Mexico|A 2 and a 1 are Mexico, and nothing beats that. If somebody rolls it, the loser of the round pays two lives.|*2 *1 / [Mexico!]
+From bottom to top|The worst roll is 31, then 32, then 41. The best ordinary one is 65. Then come the doubles, and then Mexico.|3 1 / 6 5 / 1 1 / 2 1
+Three tries|The first player may roll up to three times. But you have to take your last roll, even if the one before was better.|First: 6 1 / Second: 4 2 / [42 counts now]
+The others follow|Nobody may use more rolls than the first player did. Stop after one, and everyone else gets only one.|You: 6 4 / [One roll is enough] / Ana: ? ? / Ben: ? ?
+Try it|Four players rolled these numbers. Tap the one that loses the round.|f41 !f32 f65 f11|32 is the lowest. Do not be fooled by 11: it is a double, so it beats even 65.
+Safe already|If somebody before you is lower, you are safe. Do not roll again.|Ana: 4 1 / You: *5 *2 / [Stay]
+Both the lowest|If two players share the lowest roll, both lose a life.|Ana: 4 2 / Ben: 4 2 / You: 6 1
+A good habit|If you go first and have 61 or better, stop right away. Half of all rolls are lower, and the others get just one try.|*6 *1 / [Stay]
+`,
 })
 Object.assign(quizzes, {
   200: [
@@ -137,6 +224,55 @@ Object.assign(quizzes, {
     'The 1 is wild, so it counts as a 6. Two and one make three.',
     '6 6 1 3 4',
   ],
+  207: [
+    'Which hand is better?',
+    'Three jacks',
+    'Two aces and two kings',
+    'Three of a kind beats two pairs, whatever the faces are.',
+    'First: J J J 9 10 / Second: A A K K 9',
+  ],
+  208: [
+    'Your very first roll is 2, 2, 2, 5, 5. What is it worth?',
+    '35 points',
+    '30 points',
+    'A full house is 30, and it was served, so you get 5 more.',
+    '2 2 2 5 5',
+  ],
+  209: [
+    'It is round three and you roll three sixes. What do you get?',
+    '5 points',
+    '21 points',
+    'Only three threes would be a bunco in this round. Three of another number are worth 5.',
+    '6 6 6',
+  ],
+  210: [
+    'What do these five dice add up to?',
+    '6 points',
+    '15 points',
+    'The threes count nothing. 1 + 1 + 4 = 6.',
+    '3 3 1 1 4',
+  ],
+  211: [
+    'You roll 3, 3 and 2. What do you have?',
+    'A point of 2',
+    'A point of 3',
+    'The pair does not count. The third die is your point.',
+    '3 3 2',
+  ],
+  212: [
+    'Your second roll is two fives. What stays?',
+    'One five',
+    'Both fives',
+    'One die stays after each roll. The other five is rolled again.',
+    'Stays: 6 / You rolled: 5 5',
+  ],
+  213: [
+    'Which roll is higher?',
+    'Double one',
+    'Six and five',
+    'All doubles beat all ordinary numbers, even 65.',
+    'First: 1 1 / Second: 6 5',
+  ],
 })
 Object.assign(sets.dice, {
   basics: `
@@ -156,9 +292,11 @@ About these dice|The dice here use your device's secure random numbers. Nobody c
     if ('fx'.includes(name[0])) {
       const open = name[0] === 'f'
       return open
-        ? `<${tap ? 'button' : 'span'} class="flap ${look}" ${tap ? `onclick="${tap}"` : ''} aria-label="Number ${name[1]}">${name[1]}</${tap ? 'button' : 'span'}>`
-        : `<span class="flap down" aria-label="${name[1]} closed"></span>`
+        ? `<${tap ? 'button' : 'span'} class="flap ${look}" ${tap ? `onclick="${tap}"` : ''} aria-label="Number ${name.slice(1)}">${name.slice(1)}</${tap ? 'button' : 'span'}>`
+        : `<span class="flap down" aria-label="${name.slice(1)} closed"></span>`
     }
+    const royal = { 9: 1, 10: 2, J: 3, Q: 4, K: 5, A: 6 }[name]
+    if (royal) return die(royal, 'royal ' + look, tap)
     if (!/^[1-6?]$/.test(name)) throw Error('Unknown die ' + name)
     return die(+name || 0, look, tap)
   },

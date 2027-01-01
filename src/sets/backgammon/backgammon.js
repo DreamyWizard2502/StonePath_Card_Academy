@@ -1,44 +1,66 @@
 // Turns, dice and the opponent. g.p and g.pin are the position that table.js describes.
-const here = () => ({ p: g.p, pin: g.pin })
-// The chance that a side about to roll can land on any of these points (its own numbers).
-function hitChance(s, w, targets) {
-  if (!targets.length) return 0
+const here = () => ({ p: g.p, pin: g.pin, head: g.head })
+// The chance that a side about to roll can land on this point (its own number). It looks back from
+// the point: is there a checker the right distance away, and is every stop in between open?
+function hitChance(s, w, to) {
+  if (!canLand(s, w, to)) return 0
+  const men = s.p[w],
+    bar = men.includes(25),
+    from = (p) =>
+      p > 24
+        ? p === 25 && (bar || men.includes(26))
+        : !bar && men.includes(p) && !pinnedAt(s, w, p),
+    open = (p) => p < 25 && canLand(s, w, p)
   let hits = 0
-  for (let a = 1; a < 7; a++)
-    for (let b = a; b < 7; b++) {
-      const jumps =
-        a === b ? arr(4).map((n) => arr(n + 1).map(() => a)) : [[a], [b], [a, b], [b, a]]
-      const bar = s.p[w].includes(25)
-      const ok = jumps.some((path) =>
-        [...new Set(s.p[w])].some((from) => {
-          if (!from || (bar && from !== 25) || pinnedAt(s, w, from)) return false
-          let at = from
-          for (const [n, d] of path.entries()) {
-            at -= d
-            if (at < 1 || !canLand(s, w, at)) return false
-            if (n === path.length - 1) return targets.includes(at)
-          }
-        }),
-      )
-      if (ok) hits += a === b ? 1 : 2
+  for (let a = 1; a < 7; a++) {
+    for (let n = 1, p = to + a; n < 5; n++, p += a) {
+      if (from(p)) {
+        hits++
+        break
+      }
+      if (!open(p)) break
     }
+    for (let b = a + 1; b < 7; b++)
+      if (from(to + a) || from(to + b) || (from(to + a + b) && (open(to + a) || open(to + b))))
+        hits += 2
+  }
   return hits / 36
+}
+// How good a position is when nobody can be hit: how far ahead you are and how well you block.
+function rateRace(s, w) {
+  let n = (pipCount(s.p[1 - w]) - pipCount(s.p[w])) * 1
+  for (const [side, sign] of [
+    [w, 1],
+    [1 - w, -1],
+  ]) {
+    const men = s.p[side],
+      foes = s.p[1 - side]
+    n += sign * (countAt(men, 0) * 7 - Math.max(0, countAt(men, 24) - 3) * 1.5)
+    // Every point you hold in front of rival checkers is one they cannot use. Long rows hurt most.
+    let run = 0
+    for (let q = 24; q > 0; q--) {
+      run = men.includes(facing(q)) ? run + 1 : 0
+      if (run) n += sign * Math.min(run, 6) * 0.16 * Math.min(8, foes.filter((p) => p > q).length)
+    }
+  }
+  return n
 }
 // Higher is better for w, with the other side to roll.
 function rate(s, w) {
+  if (sameWay()) return rateRace(s, w)
   const mine = s.p[w],
     theirs = s.p[1 - w],
     at = arr(26).map((p) => countAt(mine, p)),
     foe = arr(26).map((p) => countAt(theirs, 25 - p)),
     contact = Math.max(...mine) > Math.min(...theirs.filter((p) => p).map((p) => 25 - p), 25)
-  let n = sum(theirs) - sum(mine) + 9 * (at[0] - countAt(theirs, 0))
+  let n = pipCount(theirs) - pipCount(mine) + 9 * (at[0] - countAt(theirs, 0))
   if (!contact) return n * 2 - at.slice(1, 7).filter((c) => !c).length * 0.6
   const loose = arr(24)
     .map((i) => i + 1)
     .filter((p) => at[p] === 1 && (!foe[p] || !pinning()))
   if (pinning()) {
     // Being pinned near the start is a disaster. Pinning a rival there is worth the most.
-    for (const p of loose) n -= hitChance(s, 1 - w, [25 - p]) * (p > 6 ? 14 + p : 6 + p)
+    for (const p of loose) n -= hitChance(s, 1 - w, 25 - p) * (p > 6 ? 14 + p : 6 + p)
     for (let p = 1; p < 25; p++) {
       if (pinnedAt(s, 1 - w, 25 - p)) n += 12 + (25 - p) * 1.6
       if (pinnedAt(s, w, p)) n -= 12 + p * 1.6
@@ -58,7 +80,7 @@ function rate(s, w) {
   n += wall > 2 ? (wall - 2) ** 2 * 3 : 0
   for (let p = 19; p < 25; p++) if (at[p] > 1) n += p === 20 || p === 21 ? 9 : 5
   const strong = arr(6).filter((i) => foe[24 - i] > 1).length
-  for (const p of loose) n -= hitChance(s, 1 - w, [25 - p]) * ((25 - p) * 0.9 + 4 + strong * 5)
+  for (const p of loose) n -= hitChance(s, 1 - w, 25 - p) * ((25 - p) * 0.9 + 4 + strong * 5)
   n += foe[0] * (9 + home * 7)
   n -= at[25] * (6 + strong * 6)
   return n
@@ -87,7 +109,7 @@ function bestTurn(s, w, dice) {
     }
   }
   go(s, dice, [])
-  return top.path
+  return top
 }
 function rollDice() {
   const a = below(6) + 1,
@@ -95,6 +117,59 @@ function rollDice() {
   g.rolled = true
   g.shown = [a, b]
   g.dice = a === b ? [a, a, a, a] : [a, b]
+  // In Narde one checker may leave the head each turn. A first 3-3, 4-4 or 6-6 allows two.
+  g.turns ??= [0, 0]
+  const first = !g.turns[g.turn]++
+  g.head = first && a === b && [3, 4, 6].includes(a) ? 2 : 1
+  // In Gul Bara a double brings all the higher doubles with it, after three ordinary turns.
+  g.chain = false
+  g.more = id === 307 && a === b && g.turns[g.turn] > 3 ? 6 - a : 0
+  // In Acey-Deucey a 1 and a 2 earn a double of your choice and another roll.
+  g.bonus = id === 306 && a + b === 3
+}
+// Called when the dice are used up or stuck. True if the same player goes on.
+function goesOn() {
+  if (g.end || g.dice.length) return false
+  if (g.more) {
+    const n = 7 - g.more--
+    g.dice = [n, n, n, n]
+    g.shown = [n, n]
+    g.chain = true
+    return true
+  }
+  if (g.bonus === true) {
+    g.bonus = 'pick'
+    return true
+  }
+  if (g.bonus === 'double') {
+    g.bonus = 'again'
+    return true
+  }
+  return false
+}
+// The double that helps w most after a 1 and a 2.
+const bestDouble = (w) =>
+  best(
+    arr(6).map((i) => 6 - i),
+    (n) => bestTurn(here(), w, [n, n, n, n]).v,
+  )
+function takeDouble(n) {
+  g.dice = [n, n, n, n]
+  g.shown = [n, n]
+  g.bonus = 'double'
+  g.chain = true
+}
+// What comes after a move: more moves, a double to pick, another roll or the end of the turn.
+function afterMove(w) {
+  while (!legal(here(), w, g.dice).length) {
+    if (!goesOn()) return 'done'
+    if (g.bonus === 'pick') return 'pick'
+    if (g.bonus === 'again') {
+      g.bonus = false
+      return 'roll'
+    }
+  }
+  return 'move'
 }
 // Every roll is counted, so that anybody can check the dice. w is 0 for you and 1 for the rival.
 function countRoll(w) {
@@ -143,6 +218,7 @@ const picked = () => (g.p[0].includes(25) ? 25 : g.sel[0])
 function toPlay() {
   const n = g.dice.length
   if (!g.shown || g.shown[0] !== g.shown[1]) return g.dice.join(' and ') + ' to play.'
+  if (g.chain) return `Now double ${g.dice[0]}: ${n} ${n > 1 ? 'moves' : 'move'} left.`
   return n === 4
     ? `You rolled a double, so you move ${g.dice[0]} four times instead of twice.`
     : `Double: ${n} ${n > 1 ? 'moves' : 'move'} of ${g.dice[0]} left.`
@@ -163,7 +239,7 @@ function trips(from) {
   return list
 }
 function move(w, m) {
-  const hit = !pinning() && m.to && g.p[1 - w].includes(25 - m.to),
+  const hit = !pinning() && !sameWay() && m.to && g.p[1 - w].includes(facing(m.to)),
     pin = pinning() && m.to && g.p[1 - w].includes(25 - m.to) && !pinnedAt(here(), 1 - w, 25 - m.to)
   Object.assign(g, shift(here(), w, m))
   remove(g.dice, m.die)
@@ -179,11 +255,13 @@ function move(w, m) {
     finish(
       !w,
       (w ? 'Your rival took off the last checker.' : 'You took off your last checker.') +
-        (none
-          ? deep && !pinning()
-            ? ' A backgammon, worth three games.'
-            : ' A gammon, worth two games.'
-          : ''),
+        (waiting()
+          ? ` ${g.p[1 - w].filter((p) => p).length} enemy checkers were left, and each is worth a point.`
+          : none
+            ? deep && !pinning() && !sameWay()
+              ? ' A backgammon, worth three games.'
+              : ' A gammon, worth two games.'
+            : ''),
     )
   }
 }
@@ -192,6 +270,8 @@ function yourTurn() {
   g.phase = 'roll'
   g.auto = 0
   g.dice = []
+  g.more = 0
+  g.bonus = false
 }
 function backgammon(mode, x, y) {
   if (mode === 'init') {
@@ -204,20 +284,38 @@ function backgammon(mode, x, y) {
     g.turn = +(b > a)
     g.phase = 'move'
     g.log = `You rolled ${a}, your rival rolled ${b}. ${g.turn ? 'Your rival starts' : 'You start'} with both.`
+    g.turns = [0, 0]
+    g.more = 0
+    g.bonus = false
+    if (sameWay() || waiting()) {
+      // In these games the winner of that throw rolls again to begin.
+      g.log = `You rolled ${a}, your rival rolled ${b}. ${g.turn ? 'Your rival starts.' : 'You start.'}`
+      g.shown = null
+      g.dice = []
+      g.phase = g.turn ? 'rival' : 'roll'
+      g.auto = g.turn ? 1300 : 0
+      return
+    }
     if (g.turn) {
-      g.plan = bestTurn(here(), 1, g.dice)
+      g.plan = bestTurn(here(), 1, g.dice).path
       g.auto = 1500
     }
   } else if (mode === 'step') {
-    if (!g.plan) {
-      rollDice()
-      countRoll(1)
-      g.plan = bestTurn(here(), 1, g.dice)
-      g.log =
-        `Your rival rolled ${g.shown.join(' and ')}.` + (g.plan.length ? '' : ' They cannot move.')
+    const think = (words) => {
+      g.plan = bestTurn(here(), 1, g.dice).path
+      g.log = words + (g.plan.length ? '' : ' They cannot move.')
       g.auto = g.plan.length ? 900 : 1500
       if (!g.plan.length) g.plan = [null]
-      return
+    }
+    if (!g.plan) {
+      if (g.phase === 'pick') {
+        g.phase = 'rival'
+        takeDouble(bestDouble(1))
+        return think(`Your rival chose double ${g.shown[0]}.`)
+      }
+      rollDice()
+      countRoll(1)
+      return think(`Your rival rolled ${g.shown.join(' and ')}.`)
     }
     const m = g.plan.shift()
     if (m) move(1, m)
@@ -225,7 +323,17 @@ function backgammon(mode, x, y) {
     g.auto = 620
     if (!g.plan.length) {
       delete g.plan
-      yourTurn()
+      const next = afterMove(1)
+      if (next === 'done') yourTurn()
+      else if (next === 'move') think(`Your rival goes on with double ${g.shown[0]}.`)
+      else {
+        g.phase = next === 'pick' ? 'pick' : 'rival'
+        g.log =
+          next === 'pick'
+            ? 'A 1 and a 2: your rival may choose a double.'
+            : 'Your rival rolls again.'
+        g.auto = 1000
+      }
     }
   } else if (mode === 'play') {
     g.msg = ''
@@ -239,6 +347,11 @@ function backgammon(mode, x, y) {
         g.phase = 'done'
         g.log = 'Nothing can move with this roll.'
       }
+    } else if (x < -10) {
+      takeDouble(-10 - x)
+      g.phase = afterMove(0)
+      g.log = g.phase === 'done' ? 'That double cannot be played.' : ''
+      if (g.phase === 'done') g.dice = []
     } else if (x === -2) {
       g.turn = 1
       g.phase = 'rival'
@@ -253,10 +366,13 @@ function backgammon(mode, x, y) {
         g.sel = []
         g.log = ''
         for (const m of path) if (!g.end) move(0, m)
-        if (!g.end && !legal(here(), 0, g.dice).length) {
-          if (g.dice.length) g.log = (g.log + ' No other move is possible.').trim()
-          g.dice = []
-          g.phase = 'done'
+        if (!g.end) {
+          g.phase = afterMove(0)
+          if (g.phase === 'roll') g.log = (g.log + ' Well played.').trim()
+          if (g.phase === 'done') {
+            if (g.dice.length) g.log = (g.log + ' No other move is possible.').trim()
+            g.dice = []
+          }
         }
       } else if (g.p[0].includes(x) && trips(x).size) g.sel = g.sel[0] === x ? [] : [x]
       else {
@@ -305,18 +421,26 @@ function backgammon(mode, x, y) {
         `<div class="cap">Pips to go · you ${pipCount(g.p[0])}, rival ${pipCount(g.p[1])}</div><button class="dicebtn" onclick="showDice()">Check the dice</button>`,
       g.turn
         ? 'Your rival’s turn'
-        : { roll: 'Your turn', move: 'Move your checkers', done: 'Turn over' }[g.phase],
+        : {
+            roll: 'Your turn',
+            move: 'Move your checkers',
+            done: 'Turn over',
+            pick: 'Choose a double',
+          }[g.phase],
       (g.log ? g.log + ' ' : '') +
         (g.turn
           ? ''
           : {
-              roll: 'Roll the dice.',
+              roll: g.chain && g.shown ? 'You played it all, so roll again.' : 'Roll the dice.',
+              pick: 'A 1 and a 2 let you play any double you like. After that you roll again.',
               move:
                 held === 25
                   ? 'You were hit. Tap a gold dot at the top right to come back in.'
-                  : held != null
-                    ? 'Tap a gold dot, or another checker to pick that one up instead.'
-                    : `Tap or drag a cream checker. ${toPlay()}`,
+                  : held === 26
+                    ? 'Tap a gold dot at the top right to bring this checker in.'
+                    : held != null
+                      ? 'Tap a gold dot, or another checker to pick that one up instead.'
+                      : `Tap or drag a cream checker. ${toPlay()}`,
               done: 'Undo if you want to change it, or pass the dice.',
             }[g.phase]),
       g.turn
@@ -325,7 +449,11 @@ function backgammon(mode, x, y) {
           ? action('Roll', -1)
           : g.phase === 'done'
             ? action('Done', -2)
-            : '',
+            : g.phase === 'pick'
+              ? arr(6)
+                  .map((i) => action(`${i + 1} and ${i + 1}`, -11 - i, 'outline'))
+                  .join('')
+              : '',
     ]
   }
 }
@@ -333,17 +461,42 @@ function bgHint() {
   if (g.auto || g.end) return null
   if (g.phase === 'roll') return { text: 'Roll the dice.', from: '-1' }
   if (g.phase === 'done') return { text: 'Your move is complete. Pass the dice.', from: '-2' }
+  if (g.phase === 'pick') {
+    const n = bestDouble(0)
+    return {
+      text: `Choose double ${n}. It moves you the furthest and leaves you safest.`,
+      from: String(-10 - n),
+    }
+  }
   const s = here(),
-    m = bestTurn(s, 0, g.dice)[0],
+    m = bestTurn(s, 0, g.dice).path[0],
     after = shift(s, 0, m),
-    foe = m.to && s.p[1].includes(25 - m.to),
-    go = `Move from ${m.from === 25 ? 'the bar' : m.from} to ${m.to || 'off the board'}. `
+    foe = m.to && !sameWay() && s.p[1].includes(facing(m.to)),
+    go =
+      m.from === 26
+        ? `Bring a checker in on ${m.to}. `
+        : `Move from ${m.from === 25 ? 'the bar' : m.from} to ${m.to || 'off the board'}. `,
+    wall = (p) => {
+      let low = p,
+        high = p
+      while (after.p[0].includes(low - 1) && low > 1) low--
+      while (after.p[0].includes(high + 1) && high < 23) high++
+      return high - low + 1
+    }
   let why = 'It keeps you moving and leaves less for your rival to aim at.'
   if (m.from === 25) why = 'You have to come in from the bar before anything else.'
   else if (!m.to) why = 'Every checker taken off is one closer to winning.'
   else if (foe && pinning()) why = 'It pins a lone checker, which is stuck until you leave.'
+  else if (sameWay())
+    why =
+      wall(m.to) > 2
+        ? 'It makes a row that your rival has to get past.'
+        : m.from === 24
+          ? 'It brings another checker off the starting pile.'
+          : 'It keeps you moving and gives you another point to stand on.'
   else if (foe) why = 'It hits a lone checker and sends it all the way back.'
   else if (countAt(after.p[0], m.to) === 2) why = 'Two together are safe, and they block the way.'
+  else if (m.from === 26) why = 'The sooner they are all in, the more choice you have.'
   else if (countAt(s.p[0], m.from) === 1) why = 'It takes a lone checker out of danger.'
   return {
     text: go + why,

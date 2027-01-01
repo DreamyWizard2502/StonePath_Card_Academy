@@ -169,3 +169,46 @@
     0 0 0 4px #ffcf62,
     0 5px 9px #04150f80;
 }
+.seatrow .tally {
+  margin-top: 4px;
+}
+.goalrow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.slot.mini {
+  width: 34px;
+}
+/* Poker dice carry letters instead of pips, also while they tumble. */
+.felt:has(.royal) .die .pips {
+  display: grid;
+  place-items: center;
+  background: none;
+  font: 700 clamp(20px, 2.6vw, 32px) / 1 Georgia;
+}
+.felt:has(.royal) .pips::before {
+  content: '9';
+}
+.felt:has(.royal) .pips.p2::before {
+  content: '10';
+}
+.felt:has(.royal) .pips.p3::before {
+  content: 'J';
+}
+.felt:has(.royal) .pips.p4::before {
+  content: 'Q';
+}
+.felt:has(.royal) .pips.p5::before {
+  content: 'K';
+}
+.felt:has(.royal) .pips.p6::before {
+  content: 'A';
+}
+.felt:has(.royal) .pips:is(.p3, .p4, .p5)::before {
+  color: #a8322f;
+}
+.felt:has(.royal) .theirs .pips::before {
+  color: inherit;
+}
