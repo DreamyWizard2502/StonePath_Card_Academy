@@ -16,9 +16,10 @@ function bone(a, b, way = 'up', tap = '', look = '', style = '') {
 // --- Laying out the line. Positions are in half-tile units, with the first tile at the origin.
 // Each arm runs across, turns one tile at the edge and comes back, so it never leaves the table.
 const turnOf = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] }
-function snake(root, arms, width, spinner) {
+// inline: doubles lie along the line like any other tile.
+function snake(root, arms, width, spinner, inline) {
   const spots = [],
-    double = root[0] === root[1],
+    double = root[0] === root[1] && !inline,
     half = width / 2
   spots.push({ t: root, x: 0, y: 0, w: double ? 2 : 4, h: double ? 4 : 2, arm: -1 })
   const ends = arms.map((arm, k) => {
@@ -34,7 +35,7 @@ function snake(root, arms, width, spinner) {
       low = spinner ? [2, -half, 2, -half][k] : -half,
       high = spinner ? [half, -2, half, -2][k] : half
     const place = (t, ghost) => {
-      const twin = t[0] === t[1] && !ghost
+      const twin = t[0] === t[1] && !ghost && !inline
       let long = twin ? 2 : 4,
         broad = twin ? 4 : 2
       const across = main === 'r' || main === 'l'
@@ -83,9 +84,9 @@ function snake(root, arms, width, spinner) {
   return { spots, ends }
 }
 // A crowded line gets a wider table, which draws the tiles smaller, until everything has room.
-function layLine(root, arms, width, spinner) {
+function layLine(root, arms, width, spinner, inline) {
   for (;;) {
-    const line = snake(root, arms, width, spinner),
+    const line = snake(root, arms, width, spinner, inline),
       all = [...line.spots, ...line.ends.filter((_, k) => k < 2 || arms[k].length)],
       clear = all.every(
         (a, i) =>

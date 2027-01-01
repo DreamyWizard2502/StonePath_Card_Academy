@@ -45,3 +45,20 @@ function autoMove(card) {
 function whyNot(card) {
   return help().why?.(card) || ''
 }
+// Play out a won solitaire. Any other move, undo, new deal or page stops it where it is.
+function autoFinish() {
+  clearTimeout(finishing)
+  if (!canFinish()) return
+  g.sel = []
+  g.msg = ''
+  undo.push(position())
+  const game = g,
+    page = navigation
+  function step() {
+    if (g !== game || navigation !== page || !canFinish()) return
+    sendHome()
+    paint()
+    finishing = setTimeout(step, 105)
+  }
+  step()
+}

@@ -404,24 +404,8 @@ function finish(win, msg) {
 }
 // Undo steps through moves. Picking up or putting down a card is not a move.
 const position = () => JSON.stringify({ ...g, sel: [], msg: '' })
-// Play out a won solitaire. Any other move, undo, new deal or page stops it where it is.
+// The timer of autoFinish in assist.js.
 let finishing
-function autoFinish() {
-  clearTimeout(finishing)
-  if (!canFinish()) return
-  g.sel = []
-  g.msg = ''
-  undo.push(position())
-  const game = g,
-    page = navigation
-  function step() {
-    if (g !== game || navigation !== page || !canFinish()) return
-    sendHome()
-    paint()
-    finishing = setTimeout(step, 105)
-  }
-  step()
-}
 function act(x, y) {
   if (g.end || g.auto) return
   clearTimeout(finishing)

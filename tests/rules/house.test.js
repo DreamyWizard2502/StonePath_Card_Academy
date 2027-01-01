@@ -180,3 +180,85 @@ test('the coin swap takes 15 moves and every match puzzle has a one-move answer'
     assert.ok(matchMoves(q).some((m) => sumTruth(moveMatch(q, m))))
   }
 })
+test('matador makes seven, Bergen counts headers and Fives and Threes stops at 61', () => {
+  const { nearHalves, gainFor, use } = kit(
+    ['dominoes/tiles', 'dominoes/dominoes'],
+    'nearHalves,gainFor,use:(i,s)=>{id=i;g=s}',
+  )
+  const line = (root, right = [], left = []) => ({
+    root,
+    arms: [right, left, [], []],
+    score: [0, 0],
+  })
+  use(104, line([6, 3]))
+  assert.deepEqual([...nearHalves(64, 3)], [4])
+  assert.deepEqual([...nearHalves(63, 3)], [])
+  assert.deepEqual([...nearHalves(52, 0)], [5, 2])
+  assert.deepEqual([...nearHalves(65, 0)], [])
+  use(105, line([2, 2]))
+  assert.equal(gainFor(0), 2)
+  use(
+    105,
+    line(
+      [2, 2],
+      [
+        [2, 5],
+        [5, 2],
+      ],
+    ),
+  )
+  assert.equal(gainFor(0), 3)
+  use(105, line([2, 4], [[4, 5]]))
+  assert.equal(gainFor(0), 0)
+  use(
+    106,
+    line(
+      [6, 6],
+      [
+        [6, 2],
+        [2, 3],
+      ],
+    ),
+  )
+  assert.equal(gainFor(0), 8)
+  use(106, {
+    ...line(
+      [6, 6],
+      [
+        [6, 2],
+        [2, 3],
+      ],
+    ),
+    score: [54, 0],
+  })
+  assert.equal(gainFor(0), 0)
+})
+test('trains and chicken feet keep every tile and always come to an end', () => {
+  const { nineTiles, play } = kit(
+    ['dominoes/tiles', 'dominoes/branches', 'dominoes/dominoes', 'dominoes/trains'],
+    `nineTiles, play(i, check) {
+      id = i
+      g = { sel: [], msg: '' }
+      trains('init')
+      for (let n = 0; !g.end && n < 5000; n++) {
+        if (g.phase === 'next') trains('play', -3)
+        // Everybody plays like a rival, you included.
+        else trains('step')
+        check(g, places28)
+      }
+      return g
+    }`,
+  )
+  assert.equal(new Set(nineTiles).size, 55)
+  for (let n = 0; n < 12; n++)
+    for (const i of [107, 108]) {
+      const end = play(i, (g) => {
+        const table = i === 107 ? g.rails.flat().length + 1 : g.nodes.length
+        assert.equal(g.h.flat().length + g.bone.length + table, i === 107 ? 55 : 28)
+        for (const rail of g.rails)
+          rail.forEach(([near], k) => assert.equal(near, k ? rail[k - 1][1] : g.hub))
+        g.nodes.slice(1).forEach(({ t, up }) => assert.equal(t[0], g.nodes[up].t[1]))
+      })
+      assert.ok(end.end)
+    }
+})

@@ -98,8 +98,7 @@ button svg,
   fill: var(--pine);
 }
 .brand small,
-.eyebrow,
-.kicker {
+.eyebrow {
   text-transform: uppercase;
   letter-spacing: 2px;
   font: bold 10px Arial;
