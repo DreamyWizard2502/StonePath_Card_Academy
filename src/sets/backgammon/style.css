@@ -143,42 +143,6 @@
   width: 94%;
   flex: none;
 }
-/* Turned wood: a notched rim, a groove and a polished middle. */
-.felt .checker.mine {
-  --rim: repeating-conic-gradient(#fff6e0 0 8deg, #d8c298 9deg 11deg);
-  --side: #a88f62;
-  background:
-    radial-gradient(circle at 40% 32%, #ffffffc0, #fff0 30%),
-    radial-gradient(
-      circle,
-      #f8ecd2 0 27%,
-      #b99c68 29% 32%,
-      #fbf1dc 35% 55%,
-      #c6ab78 57% 60%,
-      #0000 61%
-    ),
-    var(--rim);
-}
-.felt .checker.theirs {
-  --rim: repeating-conic-gradient(#9c3935 0 8deg, #66201f 9deg 11deg);
-  --side: #3f1012;
-  background:
-    radial-gradient(circle at 40% 32%, #ffc9b070, #fff0 30%),
-    radial-gradient(
-      circle,
-      #a5423d 0 27%,
-      #561a1b 29% 32%,
-      #96352f 35% 55%,
-      #561a1b 57% 60%,
-      #0000 61%
-    ),
-    var(--rim);
-}
-.felt .checker:not(.pick) {
-  box-shadow:
-    0 2px 0 var(--side),
-    0 4px 5px #1a0a0490;
-}
 /* Checkers taken off lie on their side in the tray. */
 .felt .off .checker {
   width: 84%;

@@ -302,3 +302,21 @@ test('a checker on the bar shows where it comes in, and the board is numbered', 
     true,
   ])
 })
+
+test('the checkers board is labeled and marks a jump that must be taken', async ({ page }) => {
+  await open(page, 403)
+  await expect(page.locator('.files').last()).toHaveText('abcdefgh')
+  await expect(page.locator('.ranks').first()).toHaveText('87654321')
+  await page.evaluate(() => {
+    g.s = duels[403].read('1r1r1r1r/r1r1r1r1/5r1r/2r5/3m4/8/1m1m1m1m/m1m1m1m1')
+    g.auto = 0
+    g.sel = []
+    paint()
+  })
+  await expect(page.getByRole('heading', { name: 'You must jump' })).toBeVisible()
+  await expect(page.locator('.must')).toHaveCount(1)
+  await expect(page.locator('.shelf12 b')).toHaveText(['3', '1'])
+  await page.locator('.must').click()
+  await page.locator('[data-cell="17"] .land').click()
+  await expect(page.locator('.shelf12 b').last()).toHaveText('2')
+})
