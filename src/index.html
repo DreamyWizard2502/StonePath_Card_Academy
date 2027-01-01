@@ -9,6 +9,16 @@
   /><link rel="icon" href="icon.svg" /><title>Stonepath Card Academy</title
   ><link rel="stylesheet" href="app/style.css" />
   <link rel="stylesheet" href="app/table.css" />
+  <script>
+    // Before anything is drawn, or the page would flash white. feedback.js has the button.
+    try {
+      const night = localStorage.getItem('stonepath.night')
+      document.documentElement.classList.toggle(
+        'night',
+        night ? night === 'on' : matchMedia('(prefers-color-scheme: dark)').matches,
+      )
+    } catch {}
+  </script>
   <body>
     <header>
       <div class="wrap bar">

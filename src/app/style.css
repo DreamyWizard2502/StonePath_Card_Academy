@@ -1,13 +1,36 @@
 * {
   box-sizing: border-box;
 }
-body {
+/* Day. Tables keep these colors at night too: a board looks the same under a lamp. */
+body,
+.felt {
   --ink: #172e29;
   --pine: #154c40;
+  /* Pine as writing or a line, and gold as small print. */
+  --mark: #154c40;
+  --brass: #896431;
   --paper: #f8f6ef;
   --gold: #edc482;
   --muted: #636960;
   --border: #dadbd0;
+  --card: #fffdf8;
+  --soft: #f0ecdf;
+}
+.night {
+  color-scheme: dark;
+}
+.night body {
+  --ink: #ebe6d8;
+  --pine: #1f6a56;
+  --mark: #8fd0b8;
+  --brass: #d6ae70;
+  --paper: #0f1714;
+  --muted: #a5afa6;
+  --border: #2f3d37;
+  --card: #18231f;
+  --soft: #202d28;
+}
+body {
   background: var(--paper);
   color: var(--ink);
   font:
@@ -69,7 +92,7 @@ button:not(.card, .blank, nav *):active:not(:disabled) {
   transform: scale(0.97);
 }
 button:where(:not(.card)):hover {
-  background: #1234290e;
+  background: #7f9a8d21;
 }
 button:disabled {
   opacity: 0.46;
@@ -95,7 +118,7 @@ button svg,
   width: 42px;
   height: 46px;
   stroke: none;
-  fill: var(--pine);
+  fill: var(--mark);
 }
 .brand small,
 .eyebrow {
@@ -106,7 +129,7 @@ button svg,
 }
 .brand small {
   margin-top: 3px;
-  color: #716447;
+  color: var(--brass);
   letter-spacing: 2.6px;
 }
 nav {
@@ -116,12 +139,12 @@ nav {
 nav button {
   height: 100%;
   border-radius: 0;
-  color: #67726b;
+  color: var(--muted);
   padding: 0 5px;
   position: relative;
 }
 nav .on {
-  color: var(--pine);
+  color: var(--mark);
 }
 nav .on:after {
   content: '';
@@ -130,7 +153,7 @@ nav .on:after {
   left: 0;
   right: 0;
   height: 3px;
-  background: var(--pine);
+  background: var(--mark);
 }
 main.wrap {
   padding: 29px 0 60px;
@@ -172,7 +195,7 @@ p {
   overflow: hidden;
   text-align: left;
   border: 1px solid var(--border);
-  background: #fffdf9;
+  background: var(--card);
   border-radius: 13px;
 }
 .sets img {
@@ -194,8 +217,8 @@ p {
   color: var(--ink);
 }
 .sets button[aria-pressed='true'] {
-  border-color: var(--pine);
-  box-shadow: 0 0 0 2px var(--pine);
+  border-color: var(--mark);
+  box-shadow: 0 0 0 2px var(--mark);
 }
 .hero,
 .cover,
@@ -271,7 +294,7 @@ select,
 .search,
 .ghost {
   border: 1px solid var(--border);
-  background: #fffdf8;
+  background: var(--card);
 }
 .ghost {
   background: #062c2226;
@@ -290,7 +313,7 @@ select,
   background: #236854;
 }
 .eyebrow {
-  color: #896431;
+  color: var(--brass);
   font-size: 11px;
 }
 .libhead {
@@ -300,7 +323,7 @@ select,
   justify-content: space-between;
 }
 .count {
-  color: #7a8177;
+  color: var(--muted);
   font: normal 16px Arial;
   letter-spacing: 0;
   vertical-align: middle;
@@ -309,7 +332,7 @@ select,
   border-radius: 10px;
   display: flex;
   align-items: center;
-  color: #68776d;
+  color: var(--muted);
   padding-left: 12px;
 }
 .search input {
@@ -342,9 +365,9 @@ select,
   gap: 20px;
 }
 .tile {
-  border: 1px solid #e1ded3;
+  border: 1px solid var(--border);
   border-radius: 15px;
-  background: #fffdf9;
+  background: var(--card);
   overflow: hidden;
   box-shadow: 0 3px 6px #2f231407;
   display: flex;
@@ -551,8 +574,8 @@ select,
   font-size: 16px;
 }
 .note {
-  background: #f0ecdf;
-  border: 1px solid #e5ddcb;
+  background: var(--soft);
+  border: 1px solid var(--border);
   padding: 16px;
   border-radius: 12px;
   margin: 16px 0;
@@ -574,11 +597,11 @@ select,
   flex-wrap: wrap;
 }
 .stats b {
-  color: #8c602b;
+  color: var(--brass);
 }
 .panel,
 dialog {
-  background: #fffdf6;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 25px;

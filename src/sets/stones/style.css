@@ -258,7 +258,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 12px;
-  background: #ebe5d5;
+  background: var(--soft);
 }
 .actions .rivals button {
   flex: 1;
@@ -267,6 +267,6 @@
   box-shadow: none;
 }
 .actions .rivals [aria-pressed='true'] {
-  background: #164c3f;
+  background: var(--pine);
   color: #fff;
 }

@@ -504,6 +504,57 @@ test('mancala has a normal and an impossible rival', async ({ page }) => {
   expect(await page.evaluate(() => [g.hard, g.s.t])).toEqual([false, 0])
 })
 
+test('night mode follows the phone until you choose, and stays readable', async ({ page }) => {
+  const night = () => page.evaluate(() => document.documentElement.classList.contains('night')),
+    button = page.getByRole('button', { name: 'Night mode' })
+  await page.goto('/')
+  expect(await night()).toBe(false)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.reload()
+  expect(await night()).toBe(true)
+  // Writing against whatever lies behind it, in both modes and in every kind of view.
+  const faint = () =>
+    page.evaluate(() => {
+      const numbers = (c) => c.match(/[\d.]+/g).map(Number),
+        light = (c) => {
+          const [r, g, b] = c.map((v) =>
+            v > 10.3 ? ((v / 255 + 0.055) / 1.055) ** 2.4 : v / 255 / 12.92,
+          )
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b
+        },
+        list = []
+      for (const el of document.querySelectorAll('header *, main *, dialog[open] *')) {
+        const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())
+        if (!own || !el.offsetParent || el.closest('.felt, .hero, .cover, :disabled, svg')) continue
+        let behind = el
+        while (behind && numbers(getComputedStyle(behind).backgroundColor)[3] === 0)
+          behind = behind.parentElement
+        const at = [el, behind || document.body].map((e, k) =>
+          light(numbers(getComputedStyle(e)[k ? 'backgroundColor' : 'color']).slice(0, 3)),
+        )
+        const ratio = (Math.max(...at) + 0.05) / (Math.min(...at) + 0.05)
+        if (ratio < 4.5) list.push(el.textContent.trim().slice(0, 30) + ' ' + ratio.toFixed(1))
+      }
+      return [...new Set(list)]
+    })
+  for (const dark of [true, false]) {
+    if (!dark) await button.click()
+    expect(await night()).toBe(dark)
+    for (const view of ['library()', 'records()', 'labs()', 'learn(500)', 'enter(500)']) {
+      await page.evaluate((code) => window.eval(code), view)
+      await page.waitForTimeout(250)
+      expect(await faint(), view + (dark ? ' at night' : ' by day')).toEqual([])
+    }
+    await page.evaluate(() => showRules())
+    expect(await faint()).toEqual([])
+    await page.evaluate(() => pop.close())
+  }
+  // Your choice wins over the phone's.
+  await page.reload()
+  expect(await night()).toBe(false)
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+})
+
 test('the picture on every card matches its corner', async ({ page }) => {
   await open(page, 0)
   const wrong = await page.evaluate(() => {
