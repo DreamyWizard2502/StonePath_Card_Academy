@@ -54,10 +54,10 @@ const clips = {
 }
 // What each set is made of: [clip, speed, volume]. Sets that are not listed are cards.
 const wood = ['wood', 1, 1],
-  tile = ['tile', 1, 1],
+  ivory = ['tile', 1, 1],
   materials = {
-    dominoes: tile,
-    mahjong: tile,
+    dominoes: ivory,
+    mahjong: ivory,
     backgammon: wood,
     chessboard: wood,
     dreidel: wood,

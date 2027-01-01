@@ -340,7 +340,7 @@ test('a picked piece can be put down again without moving it', async ({ page }) 
   await page.locator('[data-point="8"] .card').first().click()
   await expect(page.locator('[data-point="8"] .pick')).toHaveCount(1)
   // A tap on the empty board puts it down, and so does Escape.
-  await page.locator('.bgbar').click({ position: { x: 4, y: 40 } })
+  await page.locator('[data-point="2"]').click()
   await expect(picked).toHaveCount(0)
   await page.locator('[data-point="13"] .card').last().click()
   await page.keyboard.press('Escape')

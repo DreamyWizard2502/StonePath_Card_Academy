@@ -395,6 +395,8 @@ const motion = (() => {
       if (twice && window.autoMove?.(card)) e.stopPropagation()
       return
     }
+    // A double tap has nothing in between.
+    tapped = ''
     if (
       e.target.closest?.('[data-live~="next"] .felt') &&
       !e.target.closest('button') &&

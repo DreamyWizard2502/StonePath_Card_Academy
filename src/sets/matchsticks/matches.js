@@ -67,7 +67,7 @@ function drawSum(q, { sel = null, live = false, glow = [], right = null } = {}) 
           i,
           there ? 'stick' : 'gap',
           tap || '',
-          (sel === i ? 'up ' : '') + (glow.includes(i) ? 'glow' : ''),
+          (sel === i ? 'up pick ' : '') + (glow.includes(i) ? 'glow' : ''),
         )
       })
       .join('')}</div>`
