@@ -1,6 +1,7 @@
 import { transform } from 'esbuild'
 import { access, mkdir, readFile, writeFile, rm, readdir } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
 import { join, extname, dirname } from 'node:path'
 const source = 'src',
   out = 'dist'
@@ -35,10 +36,17 @@ for (const [ext, tag] of Object.entries(tags)) {
 page = page.replace(/<!--.*?-->\s*/gs, '')
 // The classics have a page of their own, which still needs some of the joined files one by one.
 const links = (html, name) =>
-  [...html.matchAll(/(?:src|href)="([^":#?]+)"/g)].map((m) => join(dirname(name), m[1]))
+  [...html.matchAll(/(?:src|href)="([^":#?]+)(?:\?v=\w+)?"/g)].map((m) => join(dirname(name), m[1]))
 for (const name of files)
   if (extname(name) === '.html' && name !== 'index.html')
     for (const link of links(await readFile(join(source, name), 'utf8'), name)) joined.delete(link)
+// Browsers keep files for a while. A version in every address makes an update arrive at once, and
+// never mixes old files with new ones. Scripts pass it on to whatever they load (core.js).
+const hash = createHash('sha256')
+for (const name of [...files].sort()) hash.update(name).update(await readFile(join(source, name)))
+const version = hash.digest('hex').slice(0, 10)
+const stamp = (html) =>
+  String(html).replace(/((?:src|href)="[^":#?]+\.(?:js|css))"/g, `$1?v=${version}"`)
 const first = new Set(['index.html', 'icon.svg', 'app/first.js', 'app/first.css'])
 let initial = 0,
   all = 0,
@@ -50,6 +58,7 @@ for (const name of [...files, 'app/first.js', 'app/first.css']) {
     name === 'index.html'
       ? page
       : await readFile(join(name.startsWith('app/first.') ? out : source, name))
+  if (ext === 'html') bytes = Buffer.from(stamp(bytes))
   // Classic scripts share global functions with button handlers. Preserve the top-level API.
   if (['js', 'css'].includes(ext)) {
     const result = await transform(bytes, {
@@ -73,6 +82,7 @@ for (const name of [...files, 'app/first.js', 'app/first.css']) {
   if (first.has(name)) initial += size
 }
 console.log('Gzip bytes (individual files)', { initial, all, sound })
+await writeFile(join(out, 'version.txt'), version)
 const budget = { initial: 25000, all: 260000, sound: 150000 }
 if (initial > budget.initial || all > budget.all || sound > budget.sound)
   throw new Error('Exceeded static asset budget')

@@ -144,7 +144,7 @@ test('opt-in effects load once, mute persists and movement can be reduced', asyn
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const sound = button(page, 'Sound effects')
   await expect(sound).toHaveAttribute('aria-pressed', 'false')
-  const audio = page.waitForResponse((r) => r.url().endsWith('/audio.js'), { timeout: 4000 })
+  const audio = page.waitForResponse((r) => r.url().includes('/audio.js?v='), { timeout: 4000 })
   await sound.click()
   expect((await audio).ok()).toBeTruthy()
   await button(page, 'Start lesson').click()
@@ -158,4 +158,37 @@ test('opt-in effects load once, mute persists and movement can be reduced', asyn
   await sound.click()
   await page.reload()
   await expect(sound).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('an open page moves to a new version by itself, once, and never in the middle of a game', async ({
+  page,
+}) => {
+  const loads = []
+  page.on('request', (r) => r.isNavigationRequest() && loads.push(r.url()))
+  const scripts = () =>
+    page.evaluate(() =>
+      [...document.scripts].filter((s) => s.src).map((s) => new URL(s.src).search),
+    )
+  expect(new Set(await scripts()).size).toBe(1)
+  expect((await scripts())[0]).toMatch(/^\?v=\w{10}$/)
+  await page.route('**/version.txt', (route) => route.fulfill({ body: 'abcdef1234' }))
+  // While a game is open nothing happens.
+  await page.evaluate(() => {
+    enter(2)
+    checked = 0
+  })
+  await page.locator('[data-live]').waitFor()
+  await page.evaluate(() => freshen())
+  await page.waitForTimeout(200)
+  expect(loads).toHaveLength(0)
+  // Back on the shelf it reloads, and does not keep trying.
+  await page.evaluate(() => library())
+  await expect.poll(() => loads.length).toBe(1)
+  await page.locator('#grid').waitFor()
+  await page.evaluate(() => {
+    checked = 0
+    return freshen()
+  })
+  await page.waitForTimeout(300)
+  expect(loads).toHaveLength(1)
 })

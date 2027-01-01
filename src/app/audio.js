@@ -71,7 +71,9 @@ const wood = ['wood', 1, 1],
   rolls = { coins: 'coin', dreidel: 'wood' }
 
 export async function createEffects(context) {
-  const file = await fetch(new URL('sounds.mp3', import.meta.url)),
+  const file = await fetch(
+      new URL('sounds.mp3' + new URL(import.meta.url).search, import.meta.url),
+    ),
     sheet = await context.decodeAudioData(await file.arrayBuffer()),
     samples = sheet.getChannelData(0),
     out = context.createGain(),

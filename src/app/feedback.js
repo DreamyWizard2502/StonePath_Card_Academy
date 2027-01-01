@@ -126,7 +126,7 @@
         audio = new AudioContext()
       }
       if (audio.state !== 'running') audio.resume().catch(() => {})
-      effects ??= import(new URL('audio.js', here).href)
+      effects ??= import(new URL('audio.js' + new URL(here).search, here).href)
         .then((m) => m.createEffects(audio))
         .catch(() => {
           effects = null
