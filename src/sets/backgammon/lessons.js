@@ -5,7 +5,7 @@ const bgStart = 'w24x2 w13x5 w8x3 w6x5 b1x2 b12x5 b17x3 b19x5'
 Object.assign(lessons, {
   300: `
 The goal|Backgammon is a race. Bring all fifteen of your checkers home and then take them off the board, before your rival does the same.|board ${bgStart}
-Your way home|The cream checkers are yours. They travel from the far top corner, point 24, along the top, then back along the bottom to point 1 in the lower right. The red ones go the other way.|board w24x2 *24 *13 *12 *1
+Your way home|The cream checkers are yours. They travel from the far top corner, point 24, along the top, then back along the bottom to point 1 in the lower right. The red ones go the other way. The numbers on the frame count how far you still have to go.|board w24x2 *24 *13 *12 *1
 Your home|Points 1 to 6, at the lower right, are your home board. Every checker has to get there first. Then you may take them off.|board w6x2 w5x2 w4x2 *1 *2 *3 *4 *5 *6
 Moving|Roll two dice. Each die moves one checker that many points. With a 3 and a 1 you can move one checker 3 and another 1, or one checker both.|board w8x3 w6x5 d3 d1 *5
 Try it|You rolled 3 and 1. You already moved a checker from 8 to 5. Tap the point where a checker from 6 lands with the 1.|board w8x2 w6x5 w5 d1 !5|6 minus 1 is 5. Now you have two there, side by side, and that is a very good thing. Read on.

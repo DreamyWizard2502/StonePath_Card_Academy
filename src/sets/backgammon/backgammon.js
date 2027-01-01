@@ -96,6 +96,8 @@ function rollDice() {
   g.shown = [a, b]
   g.dice = a === b ? [a, a, a, a] : [a, b]
 }
+// A checker on the bar has to move first, so it is always the one in hand.
+const picked = () => (g.p[0].includes(25) ? 25 : g.sel[0])
 // A double is played four times, which surprises people who see four dice appear.
 function toPlay() {
   const n = g.dice.length
@@ -200,7 +202,7 @@ function backgammon(mode, x, y) {
       g.dice = []
       g.auto = 350
     } else if (g.phase === 'move') {
-      const from = y == null ? g.sel[0] : x,
+      const from = y == null ? picked() : x,
         to = y ?? x,
         path = from == null ? null : trips(from).get(to)
       if (path) {
@@ -226,9 +228,8 @@ function backgammon(mode, x, y) {
     } else if (g.phase === 'roll') motion.toast('Roll the dice first.')
   } else {
     const live = g.phase === 'move' && !g.turn && !g.end,
-      tap = new Map(
-        live && g.sel.length ? [...trips(g.sel[0]).keys()].map((p) => [p, `act(${p})`]) : [],
-      ),
+      held = live ? picked() : null,
+      tap = new Map(held == null ? [] : [...trips(held).keys()].map((p) => [p, `act(${p})`])),
       left = [...g.dice],
       shown = g.shown || [],
       twin = shown[0] === shown[1],
@@ -249,7 +250,7 @@ function backgammon(mode, x, y) {
       drawTable(here(), {
         live: live || g.phase === 'roll' || g.phase === 'done',
         tap,
-        pick: g.sel[0],
+        pick: held,
         dice,
       }) + `<div class="cap">Pips to go · you ${pipCount(g.p[0])}, rival ${pipCount(g.p[1])}</div>`,
       g.turn
@@ -260,7 +261,12 @@ function backgammon(mode, x, y) {
           ? ''
           : {
               roll: 'Roll the dice.',
-              move: g.sel.length ? 'Tap a gold dot.' : `Tap or drag a cream checker. ${toPlay()}`,
+              move:
+                held === 25
+                  ? 'You were hit. Tap a gold dot at the top right to come back in.'
+                  : held != null
+                    ? 'Tap a gold dot.'
+                    : `Tap or drag a cream checker. ${toPlay()}`,
               done: 'Undo if you want to change it, or pass the dice.',
             }[g.phase]),
       g.turn

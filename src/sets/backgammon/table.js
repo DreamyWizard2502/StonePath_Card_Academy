@@ -88,10 +88,10 @@ function drawTable(s, opts = {}) {
       }
     })
   }
-  const spot = (p, kind, men, name) => {
+  const spot = (p, kind, men, name, area = '') => {
     const n = men.length,
-      room = kind.includes('off') ? 3.1 : 4.6
-    return `<div class="bgpoint ${kind}${opts.glow?.includes(p) ? ' glow' : ''}" data-point="${p}" style="--lap:${n > room ? (((n - room) / (n - 1)) * 100).toFixed(1) : 0}%"><div class="men">${men.map((m) => m.html).join('')}</div>${
+      room = kind.includes('off') ? 15 : 4.6
+    return `<div class="bgpoint ${kind}${opts.glow?.includes(p) ? ' glow' : ''}" data-point="${p}" style="--lap:${n > room ? (((n - room) / (n - 1)) * 100).toFixed(1) : 0}%${area}"><div class="men">${men.map((m) => m.html).join('')}</div>${
       opts.tap?.has(p)
         ? `<button class="land" aria-label="${name}" onclick="${opts.tap.get(p)}"></button>`
         : ''
@@ -103,21 +103,38 @@ function drawTable(s, opts = {}) {
     if (s.pin?.[p] != null) men = men.sort((a, b) => (b.w === s.pin[p]) - (a.w === s.pin[p]))
     return spot(p, (p > 12 ? 'upper' : 'lower') + (p % 2 ? ' odd' : ' even'), men, 'Point ' + p)
   }
-  const line = (from, step) =>
-    arr(6)
-      .map((n) => point(from + n * step))
-      .join('')
+  // The frame carries the numbers the coach uses, and says whose corner is whose.
+  const enter = s.p[0].includes(25)
+  const quarter = (row, col, from, step, label, kind = '') => {
+    const list = arr(6).map((n) => from + n * step)
+    return (
+      `<div class="quarter" style="grid-area:${row}/${col}">${list.map(point).join('')}</div>` +
+      `<div class="rail ${row < 3 ? 'above' : 'below'} ${kind}" style="grid-area:${row < 3 ? 1 : 5}/${col}"><em>${label}</em>${list
+        .map((p) => `<b${opts.live && opts.tap?.has(p) ? ' class="on"' : ''}>${p}</b>`)
+        .join('')}</div>`
+    )
+  }
+  const at = (row, col) => `;grid-area:${row}/${col}`,
+    tag = (row, col, text) =>
+      `<div class="rail tag ${row > 1 ? 'low' : ''}" style="grid-area:${row}/${col}">${text}</div>`
   return (
     '<div class="bgboard">' +
-    `<div class="quarter">${line(13, 1)}</div>` +
-    spot(-25, 'jail upper', stack(1, 25), 'Bar') +
-    `<div class="quarter">${line(19, 1)}</div>` +
-    spot(-1, 'off upper', stack(1, 0), 'Rival off') +
+    '<i class="bgfield" style="grid-area:2/1/5/2"></i><i class="bgbar" style="grid-area:2/2/5/3"></i>' +
+    '<i class="bgfield" style="grid-area:2/3/5/4"></i><i class="bgtray" style="grid-area:2/4/5/5"></i>' +
+    quarter(2, 1, 13, 1, '← Your way') +
+    quarter(2, 3, 19, 1, enter ? 'You come in here' : 'Rival’s home', enter ? 'enter' : '') +
+    tag(1, 2, 'Bar') +
+    tag(1, 4, 'Off') +
+    // Checkers on the bar wait next to the middle, clear of the points beside it.
+    spot(-25, 'jail lower', stack(1, 25), 'Bar', at(2, 2)) +
+    spot(-1, 'off upper', stack(1, 0), 'Rival off', at(2, 4)) +
     `<div class="middle">${opts.dice || ''}</div>` +
-    `<div class="quarter">${line(12, -1)}</div>` +
-    spot(25, 'jail lower', stack(0, 25), 'Bar') +
-    `<div class="quarter">${line(6, -1)}</div>` +
-    spot(0, 'off lower', stack(0, 0), 'Take it off') +
+    quarter(4, 1, 12, -1, 'Your way →') +
+    quarter(4, 3, 6, -1, 'Your home', 'home') +
+    tag(5, 2, 'Bar') +
+    tag(5, 4, 'Off') +
+    spot(25, 'jail upper', stack(0, 25), 'Bar', at(4, 2)) +
+    spot(0, 'off lower', stack(0, 0), 'Take it off', at(4, 4)) +
     '</div>'
   )
 }
