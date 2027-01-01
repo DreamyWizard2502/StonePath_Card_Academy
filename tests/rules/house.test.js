@@ -85,6 +85,22 @@ test('backgammon enters from the bar first and uses as many dice as it can', () 
   )
   assert.ok(shift({ p: [[6], [22]] }, 0, { from: 6, to: 3 }).p[1].includes(25))
 })
+test('backgammon rolls a double one time in six and plays it four times', () => {
+  const { roll } = kit(
+      ['backgammon/table', 'backgammon/backgammon'],
+      'roll:()=>{g={};rollDice();return g}',
+    ),
+    seen = {}
+  let doubles = 0
+  for (let i = 0; i < 72000; i++) {
+    const { shown, dice } = roll()
+    seen[shown.join('')] = (seen[shown.join('')] || 0) + 1
+    assert.equal(dice.length, shown[0] === shown[1] ? 4 : 2)
+    doubles += dice.length === 4
+  }
+  assert.equal(Object.keys(seen).length, 36)
+  assert.ok(Math.abs(doubles - 12000) < 600, String(doubles))
+})
 test('cribbage counts hands and never reaches an impossible score', () => {
   const { cribScore, pegScore, shuffle, arr } = kit(
     ['cards/deck', 'cribbage/cribbage'],

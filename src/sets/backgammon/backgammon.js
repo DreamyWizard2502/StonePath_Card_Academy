@@ -96,6 +96,14 @@ function rollDice() {
   g.shown = [a, b]
   g.dice = a === b ? [a, a, a, a] : [a, b]
 }
+// A double is played four times, which surprises people who see four dice appear.
+function toPlay() {
+  const n = g.dice.length
+  if (!g.shown || g.shown[0] !== g.shown[1]) return g.dice.join(' and ') + ' to play.'
+  return n === 4
+    ? `You rolled a double, so you move ${g.dice[0]} four times instead of twice.`
+    : `Double: ${n} ${n > 1 ? 'moves' : 'move'} of ${g.dice[0]} left.`
+}
 // Every place one checker can get to with the dice left, and the dice that take it there.
 function trips(from) {
   const list = new Map()
@@ -252,9 +260,7 @@ function backgammon(mode, x, y) {
           ? ''
           : {
               roll: 'Roll the dice.',
-              move: g.sel.length
-                ? 'Tap a gold dot.'
-                : `Tap or drag a cream checker. ${g.dice.join(' and ')} to play.`,
+              move: g.sel.length ? 'Tap a gold dot.' : `Tap or drag a cream checker. ${toPlay()}`,
               done: 'Undo if you want to change it, or pass the dice.',
             }[g.phase]),
       g.turn
