@@ -487,7 +487,7 @@ function paint() {
     (draggable.includes(id) || setOf(id).drag ? 'drag ' : '') +
     (g.phase === 'collect' && !g.end ? 'next ' : '') +
     (g.end ? 'over' : '')
-  motion.paint(
+  const time = motion.paint(
     app,
     head(a.name, btn('Rules', 'showRules()')) +
       '<div class=stage data-live="' +
@@ -520,8 +520,8 @@ function paint() {
       '</div></div></div>',
     'game' + id + deals,
   )
-  // Let the dice come to rest before the rival goes on.
-  schedule(rolled ? motion.tumble() + 350 : 0)
+  // Let dice and stones come to rest before the rival goes on.
+  schedule(rolled ? motion.tumble() + 350 : time && time + g.auto * 0.7)
 }
 function showRules() {
   modal(catalog[id].name, rules[id])

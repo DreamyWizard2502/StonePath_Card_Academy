@@ -60,6 +60,13 @@ test('mancala keeps every stone, captures and gives another turn', () => {
   assert.equal(first.t, 0)
   const capture = play(mancala, mancala.read('1,0,0,0,4,0,5,0,0,0,0,6,2,3'), { t: 0 })
   assert.equal(capture.p[6].length, 5 + 1 + 6)
+  // The rival runs out. What is left on your side waits for you.
+  let end = play(mancala, mancala.read('3,2,0,0,0,1,20,0,0,0,0,0,0,22'), { t: 5 })
+  assert.deepEqual([end.t, end.p[0].length, mancala.over(end)], [0, 3, null])
+  end = play(mancala, end, { t: 0 })
+  end = play(mancala, end, { t: 1 })
+  assert.equal(mancala.over(end).win, 0)
+  assert.equal(end.p[6].length, 26)
   for (const i of [500, 501]) {
     const game = stones.use(i)
     for (let n = 0; n < 20; n++) {

@@ -201,10 +201,16 @@ const motion = (() => {
   }
   function paint(root, html, key) {
     window.throwDice?.stop()
+    window.sow?.stop()
     unhint()
     release()
     template.innerHTML = html
     const same = current === key && root.querySelector('[data-live]')
+    // A move along several stops has its own way of moving (sow.js). Everything else slides.
+    const way = same && !calm.matches && api.way,
+      stones = way && window.sow.look(root)
+    let time = 0
+    api.way = null
     const old = same && snapshot(root)
     if (same) {
       root.querySelectorAll('.ghost').forEach((n) => n.remove())
@@ -215,7 +221,8 @@ const motion = (() => {
     window.printCards?.(root)
     const felt = root.querySelector('[data-live] .felt')
     if (felt && !calm.matches) {
-      if (same) {
+      if (way) time = window.sow.run(root, stones, way)
+      else if (same) {
         const { fresh, moved, gone, land } = slide(root, old, felt)
         if (moved || fresh || gone)
           moved ? window.tableCue?.('place', land) : window.tableCue?.('slide')
@@ -226,6 +233,7 @@ const motion = (() => {
     } else if (felt) window.tableCue?.(same ? 'place' : 'deal')
     dropped = null
     rest()
+    return time
   }
 
   // --- Drag: a target is {el, run}. A single-step table accepts a drop anywhere off the hand.
@@ -530,5 +538,6 @@ const motion = (() => {
     )
     return 500
   }
-  return { paint, hint, toast, nudge, tumble }
+  const api = { paint, hint, toast, nudge, tumble, way: null }
+  return api
 })()

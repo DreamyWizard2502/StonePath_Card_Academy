@@ -1,18 +1,47 @@
 // Rules for the stone games. See app/duel.js for what each function means.
-const pebble = (n) => `<span class="card pebble c${n % 5}" aria-label="Stone ${n}"></span>`
+const pebble = (n, place) =>
+  `<span class="card pebble c${n % 5}" style="${place}" aria-label="Stone ${n}"></span>`
 
 // --- Sowing games. Pits 0–5 are yours from left to right, 7–12 are the rival's, 6 and 13 stores.
 // Each pit is a list of numbered stones, so every stone can be followed around the board.
 const pits = (s, w) => (w ? [7, 8, 9, 10, 11, 12] : [0, 1, 2, 3, 4, 5]),
   store = (w) => (w ? 13 : 6)
+// Places for stones in a pit, in stone widths from its middle: the nearest first, in rows like
+// balls in a box. More stones than places make a second layer on top.
+function places(high) {
+  const list = [],
+    far = ([x, y]) => Math.hypot(x - 0.25, y - 0.43)
+  for (let r = -9; r < 10; r++)
+    for (let c = -3; c < 4; c++) {
+      const x = c + (r & 1 ? 0.5 : 0),
+        y = r * 0.87
+      if ((x / 1.05) ** 2 + (y / high) ** 2 <= 1) list.push([x, y])
+    }
+  return list.sort((a, b) => far(a) - far(b))
+}
+const inPit = places(1.95),
+  inStore = places(5)
 function drawPits(s) {
   const pit = (i) => {
-    const label = `<small>${s.p[i].length}</small>`
+    const long = i % 7 === 6,
+      list = long ? inStore : inPit,
+      // Every pit turns the pattern its own way, and no stone lies exactly in line.
+      left = i & 1 ? 1 : -1,
+      up = i & 2 ? 1 : -1
+    const stones = s.p[i].map((n, k) => {
+      const [x, y] = list[k % list.length],
+        layer = Math.floor(k / list.length),
+        nudge = (t) => (((n * t + k * 5) % 9) - 4) * 0.022
+      return pebble(
+        n,
+        `--x:${(x * left + nudge(7) + layer * 0.4 * (x > 0 ? -1 : 1)).toFixed(2)};--y:${(y * up + nudge(4) - layer * 0.3).toFixed(2)}`,
+      )
+    })
     return cell(
       i,
-      `<span class="heap${s.p[i].length > 12 ? ' packed' : s.p[i].length > 6 && i % 7 < 6 ? ' snug' : ''}">${s.p[i].map(pebble).join('')}</span>` +
-        label,
-      i % 7 === 6 ? 'store s' + i : 'pit' + (i > 6 ? ' far' : ''),
+      `<span class="heap">${stones.join('')}</span><small>${s.p[i].length}</small>` +
+        (long ? `<em>${i === 6 ? 'You' : 'Rival'}</em>` : ''),
+      long ? 'store s' + i : 'pit' + (i > 6 ? ' far' : ''),
     )
   }
   return (
@@ -29,6 +58,39 @@ function readPits(text) {
   let n = 0
   return { t: 0, q: 0, p: text.split(',').map((k) => arr(+k).map(() => n++)) }
 }
+// --- The end. Whoever still has stones keeps them, but nobody tidies up for you: s.rest is on, and
+// each move takes one pit to the store, or all of them at once.
+const everything = 14,
+  holds = (s, w) => pits(s, w).some((i) => s.p[i].length),
+  leftovers = (s) => ({ ...s, rest: true, t: holds(s, s.t) ? s.t : 1 - s.t })
+const collecting = (s) =>
+  s.t
+    ? [{ t: everything }]
+    : [...pits(s, 0).filter((i) => s.p[i].length), everything].map((t) => ({ t }))
+function collect(s, m) {
+  const p = s.p.map((h) => [...h])
+  for (const i of pits(s, s.t))
+    if (m.t === i || m.t === everything) p[store(s.t)].push(...p[i].splice(0))
+  return leftovers({ ...s, p })
+}
+function notice(s) {
+  if (!s.rest) return null
+  const both = holds(s, 0) && holds(s, 1)
+  return s.t
+    ? {
+        title: 'Your rival collects',
+        text: 'The sowing is over. Your rival keeps the stones left on their own side.',
+      }
+    : {
+        title: 'Collect your stones',
+        text:
+          (both
+            ? 'The sowing is over, and each side keeps its own stones.'
+            : 'Your rival has run out of stones, so the sowing is over. Everything left on your side is yours.') +
+          ' Tap each pit to put its stones in your store.',
+        buttons: btn('Collect the rest', `act(${everything})`, 'primary'),
+      }
+}
 const sowing = {
   cells: 14,
   at: Number,
@@ -42,10 +104,18 @@ const sowing = {
   draw: drawPits,
   read: readPits,
   title: () => 'Your turn',
+  notice,
+  way(s, m) {
+    return s.rest ? { path: [] } : { from: m.t, path: this.route(s, m) }
+  },
+  // Looking ahead stops where the sowing stops, and only real pits are worth a hint.
+  root: true,
 }
 const settled = (s) => {
-  const mine = s.p[6].length,
-    theirs = s.p[13].length
+  const all = (w) =>
+      s.p[store(w)].length + (s.rest ? sum(pits(s, w).map((i) => s.p[i].length)) : 0),
+    mine = all(0),
+    theirs = all(1)
   return {
     win: mine === theirs ? -1 : +(theirs > mine),
     why: `You have ${mine} and your rival has ${theirs}.`,
@@ -54,37 +124,45 @@ const settled = (s) => {
 duels[500] = {
   ...sowing,
   goal: 'Tap one of your pits, the bottom row. End in your store on the right to go again.',
-  moves: (s) => pits(s, s.t).flatMap((t) => (s.p[t].length ? [{ t }] : [])),
+  moves: (s) =>
+    s.rest ? collecting(s) : pits(s, s.t).flatMap((t) => (s.p[t].length ? [{ t }] : [])),
+  fast: {
+    moves: (s) => pits(s, s.t).flatMap((t) => (s.p[t].length ? [{ t }] : [])),
+    over: (s) => (s.rest ? settled(s) : duels[500].over(s)),
+  },
+  // Where each stone goes.
+  route(s, m) {
+    let at = m.t
+    return s.p[m.t].map(() => {
+      at = (at + 1) % 14
+      if (at === store(1 - s.t)) at = (at + 1) % 14
+      return at
+    })
+  },
   play(s, m) {
+    if (s.rest) return collect(s, m)
     const p = [...s.p],
       w = s.t,
-      hold = p[m.t]
+      hold = p[m.t],
+      path = this.route(s, m),
+      at = last(path)
     p[m.t] = []
-    let at = m.t
-    for (const stone of hold) {
-      at = (at + 1) % 14
-      if (at === store(1 - w)) at = (at + 1) % 14
-      p[at] = [...p[at], stone]
-    }
+    hold.forEach((stone, k) => (p[path[k]] = [...p[path[k]], stone]))
     if (pits(s, w).includes(at) && p[at].length === 1 && p[12 - at].length) {
       p[store(w)] = [...p[store(w)], ...p[at], ...p[12 - at]]
       p[at] = []
       p[12 - at] = []
     }
+    const next = { ...s, p, t: at === store(w) ? w : 1 - w }
     // One side is empty: the rest belongs to whoever still has stones.
-    if ([0, 1].some((v) => pits(s, v).every((i) => !p[i].length)))
-      for (const v of [0, 1])
-        for (const i of pits(s, v)) {
-          p[store(v)] = [...p[store(v)], ...p[i]]
-          p[i] = []
-        }
-    return { ...s, p, t: at === store(w) ? w : 1 - w }
+    return holds(next, 0) && holds(next, 1) ? next : leftovers(next)
   },
   over: (s) => (s.p.every((h, i) => i % 7 === 6 || !h.length) ? settled(s) : null),
   score: (s, w) => s.p[store(w)].length - s.p[store(1 - w)].length,
   level: { ms: 90, depth: 3, slip: 0.12 },
   sight: 9,
   say(s, m) {
+    if (s.rest) return 'These stones are yours. Tap a pit to put them in your store.'
     const next = this.play(s, m),
       gain = next.p[6].length - s.p[6].length,
       go = `Sow the pit with ${s.p[m.t].length}. `
@@ -97,20 +175,27 @@ duels[500] = {
     )
   },
 }
+const owareRing = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]
 duels[501] = {
   ...sowing,
   goal: 'Tap one of your pits, the bottom row. Bring an enemy pit to 2 or 3 with your last seed.',
-  play(s, m) {
-    const p = s.p.map((h) => [...h]),
-      ring = [...pits(s, 0), ...pits(s, 1)],
-      hold = p[m.t].splice(0)
-    let at = ring.indexOf(m.t)
-    const from = at
-    for (const seed of hold) {
+  route(s, m) {
+    const ring = owareRing,
+      from = ring.indexOf(m.t)
+    let at = from
+    return s.p[m.t].map(() => {
       do at = (at + 1) % 12
       while (at === from)
-      p[ring[at]].push(seed)
-    }
+      return ring[at]
+    })
+  },
+  play(s, m) {
+    if (s.rest) return collect(s, m)
+    const ring = owareRing,
+      p = s.p.map((h) => [...h]),
+      path = this.route(s, m)
+    p[m.t].splice(0).forEach((seed, k) => p[path[k]].push(seed))
+    let at = ring.indexOf(last(path))
     const enemy = pits(s, 1 - s.t),
       taken = []
     while (enemy.includes(ring[at]) && [2, 3].includes(p[ring[at]].length)) {
@@ -122,11 +207,14 @@ duels[501] = {
     const q = taken.length && !all ? 0 : s.q + 1,
       next = { ...s, p, q, t: 1 - s.t }
     // Nobody can move, or nothing is happening: each side keeps its own seeds.
-    if (!duels[501].moves(next).length || q >= 60)
-      for (const v of [0, 1]) for (const i of pits(s, v)) p[store(v)].push(...p[i].splice(0))
-    return next
+    return !this.moves(next).length || q >= 60 ? leftovers(next) : next
+  },
+  fast: {
+    moves: (s) => duels[501].moves(s),
+    over: (s) => (s.rest ? settled(s) : duels[501].over(s)),
   },
   moves(s) {
+    if (s.rest) return collecting(s)
     const mine = pits(s, s.t),
       list = mine.filter((i) => s.p[i].length)
     if (pits(s, 1 - s.t).some((i) => s.p[i].length)) return list.map((t) => ({ t }))
@@ -134,7 +222,9 @@ duels[501] = {
     return list.filter((i) => s.p[i].length > 5 - mine.indexOf(i)).map((t) => ({ t }))
   },
   over: (s) =>
-    s.p[6].length > 24 || s.p[13].length > 24 || s.p.every((h, i) => i % 7 === 6 || !h.length)
+    (!s.rest && s.p[6].length > 24) ||
+    (!s.rest && s.p[13].length > 24) ||
+    s.p.every((h, i) => i % 7 === 6 || !h.length)
       ? settled(s)
       : null,
   score: (s, w) => s.p[store(w)].length - s.p[store(1 - w)].length,
@@ -142,6 +232,7 @@ duels[501] = {
   sight: 8,
   why: () => 'If your rival has no seeds, you must play a pit that reaches them.',
   say(s, m) {
+    if (s.rest) return 'These seeds are yours. Tap a pit to put them in your store.'
     const gain = this.play(s, m).p[6].length - s.p[6].length,
       go = `Sow the pit with ${s.p[m.t].length}. `
     return go + (gain ? `The last seed takes ${gain}.` : 'It gives away less than your other pits.')
