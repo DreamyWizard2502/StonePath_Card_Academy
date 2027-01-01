@@ -104,9 +104,15 @@ export async function createEffects(context) {
   }
   // kit is the set being played, delay the time a piece needs to land, volume lower for a rival.
   return (type, kit, delay = 0, volume = 1) => {
-    // Dice: one knock for every time a corner meets the table, as hard as it hit.
+    // Dice and sown stones: one knock for every time one lands, as hard as it hit.
     if (type === 'throw') {
-      for (const [at, force] of delay) hit('wood', volume * (0.12 + force * 0.8), at, 1.3)
+      for (const [at, force] of delay)
+        hit(
+          kit === 'stones' ? 'stone' : 'wood',
+          volume * (0.12 + force * 0.8),
+          at,
+          kit === 'stones' ? 1 : 1.3,
+        )
       return
     }
     // Several pieces landing together should sound like one event.

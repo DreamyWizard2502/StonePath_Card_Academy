@@ -422,3 +422,52 @@ test('dice are thrown as cubes, a double shows two dice and every roll is counte
   await expect(page.locator('.dicelog tr').nth(1)).toContainText('10')
   await expect(page.locator('.dicelog tr').nth(2)).toContainText('1 · 100%')
 })
+
+test('mancala drops one stone at a time and never clears the board for you', async ({ page }) => {
+  await open(page, 500)
+  const counts = () =>
+    page.locator('.mancala small').evaluateAll((all) => all.map((el) => +el.textContent))
+  await page.evaluate(() => {
+    clearTimeout(turn)
+    window.seenCounts = []
+    new MutationObserver(() =>
+      seenCounts.push(
+        [...document.querySelectorAll('.mancala small')].map((el) => +el.textContent),
+      ),
+    ).observe(document.querySelector('.mancala'), {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    })
+  })
+  await page.locator('.mancala [data-cell="2"] .land').click()
+  await expect(page.locator('.sowing')).toHaveCount(1)
+  await expect(page.locator('.sowing')).toHaveCount(0, { timeout: 4000 })
+  // Your store filled last, after each pit on the way had its stone.
+  const steps = await page.evaluate(() =>
+    [...new Set(seenCounts.map((c) => c.slice(-6).join() + '|' + c[7]))].slice(-5),
+  )
+  expect(steps).toEqual([
+    '4,4,0,4,4,4|0',
+    '4,4,0,5,4,4|0',
+    '4,4,0,5,5,4|0',
+    '4,4,0,5,5,5|0',
+    '4,4,0,5,5,5|1',
+  ])
+  // The rival is about to run out. Your stones stay where they are until you collect them.
+  await page.evaluate(() => {
+    g.s = { ...duels[500].read('3,2,0,0,0,1,20,0,0,0,0,0,0,22'), t: 0 }
+    g.last = []
+    paint()
+  })
+  await page.locator('.mancala [data-cell="5"] .land').click()
+  await expect(page.locator('.aside h2')).toHaveText('Collect your stones')
+  await expect(page.locator('.sowing')).toHaveCount(0, { timeout: 4000 })
+  expect((await counts()).slice(-6)).toEqual([3, 2, 0, 0, 0, 0])
+  await page.locator('.mancala [data-cell="0"] .land').click()
+  await expect(page.locator('.sowing')).toHaveCount(0, { timeout: 4000 })
+  expect((await counts())[7]).toBe(24)
+  await page.getByRole('button', { name: 'Collect the rest' }).click()
+  await expect(page.locator('.aside h2')).toHaveText('You win')
+  await expect(page.locator('.aside p')).toHaveText('You have 26 and your rival has 22.')
+})

@@ -6,19 +6,19 @@ Object.assign(lessons, {
   500: `
 The goal|Collect more stones than your rival. Stones count once they are in your store, the long pit on the right.|board 4,4,4,4,4,4,0,4,4,4,4,4,4,0 *6
 Your side|The six pits in the bottom row are yours. The top row and the left store belong to your rival. Every pit starts with four stones.|board 4,4,4,4,4,4,0,4,4,4,4,4,4,0 *0 *1 *2 *3 *4 *5
-Sowing|Pick up all the stones in one of your pits. Drop them one by one into the next pits to the right. That is called sowing. Here the first pit was sown.|board 0,5,5,5,5,4,0,4,4,4,4,4,4,0 *1 *2 *3 *4
-Around the board|Your own store gets a stone too as you pass it. Then carry on along the top row to the left. You always skip your rival's store.|board 4,4,4,4,0,5,1,5,5,4,4,4,4,0 *5 *6 *7 *8
+Sowing|Pick up all the stones in one of your pits. Drop them one by one into the next pits to the right. That is called sowing. Tap your first pit and watch.|board 4,4,4,4,4,4,0,4,4,4,4,4,4,0 !0|Four stones, so the next four pits got one each.
+Around the board|Your own store gets a stone too as you pass it. Then carry on along the top row to the left. You always skip your rival's store. Tap your fifth pit to see it.|board 4,4,4,4,4,4,0,4,4,4,4,4,4,0 !4|One for the last pit, one for your store and two around the corner.
 Go again|If your last stone lands in your store, you get another turn at once. Tap the pit that does it.|board 4,4,4,4,4,4,0,4,4,4,4,4,4,0 !2|Four stones, and the store is exactly four steps away. Point scored and you go again.
 Capturing|If your last stone lands in an empty pit on your side, you take it and all the stones right across from it.|board 0,6,1,1,0,4,9,1,2,0,5,3,0,8 *2 *10
 Try a capture|The third pit is empty, and five stones wait across from it. Tap the pit whose last stone lands there.|board 2,5,0,1,0,4,9,1,2,0,5,3,0,8 !0|Two stones: one, two, and the last one falls into the empty pit. You take six.
-The end|The game stops when one side has no stones left in its pits. The other player keeps the stones still on their own side.|board 0,0,0,0,0,0,24,0,2,0,1,0,0,21
+The end|The sowing stops when one side has no stones left in its pits. The other player keeps the stones still on their own side. If that is you, tap each pit to collect them.|board 0,0,0,0,0,0,24,0,2,0,1,0,0,21
 Counting to the store|The pit next to your store needs one stone to reach it, the next needs two, then three, and so on to six. A pit with exactly that many gives you another turn.|board 6,5,4,3,2,1,0,4,4,4,4,4,4,0 *5 *4 *3
 A good habit|Look for extra turns first, then for captures. And check whether a big pit of yours is about to be taken from across the board.|board 0,1,7,0,2,0,8,3,2,1,0,1,4,9 *4 *2
 `,
   501: `
 The goal|Oware is an old West African game. Capture more seeds than your rival. There are 48, so with 25 you have won.|board 4,4,4,4,4,4,0,4,4,4,4,4,4,0
 Your side|The bottom row is yours. The two long pits only hold what has been captured. You never sow into them.|board 4,4,4,4,4,4,0,4,4,4,4,4,4,0 *0 *1 *2 *3 *4 *5
-Sowing|Pick up all the seeds from one of your pits and drop them one by one to the right, then along the top row to the left.|board 4,4,4,0,5,5,0,5,5,4,4,4,4,0 *4 *5 *7 *8
+Sowing|Pick up all the seeds from one of your pits and drop them one by one to the right, then along the top row to the left. Tap your fourth pit and watch.|board 4,4,4,4,4,4,0,4,4,4,4,4,4,0 !3|Two on your side and two around the corner. The long pit was skipped.
 Two or three|You capture on your rival's side only. If your last seed makes a pit hold exactly two or three, you take them all.|board 4,0,2,1,0,0,6,2,5,4,1,6,3,8 *7
 Try a capture|Tap the pit whose last seed turns an enemy pit into two.|board 0,3,1,0,4,1,12,1,5,4,0,6,3,8 !5|One seed goes around the corner. The pit had one and now has two, so you take both.
 Chains|If the pit just before also holds two or three now, you take that too, and so on backward. One sowing can empty several pits.|board 3,0,1,2,0,0,10,2,3,4,5,0,1,17 *7 *8

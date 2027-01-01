@@ -12,7 +12,8 @@
 //   goal         one line for the side of the table
 //   read(text)   a position for a lesson diagram, and at(name) for its cells
 //   Optional: fast { moves, over, noisy } for searching, level, why(s, cell), repeat,
-//   root (use the short list of moves for the first step too)
+//   root (use the short list of moves for the first step too), way(s, m) for sow.js,
+//   notice(s) { title, text, buttons } when the table needs explaining
 const duels = {}
 
 // --- Search: look ahead a little deeper each time until the clock runs out.
@@ -87,6 +88,7 @@ const freeze = (value) => JSON.parse(JSON.stringify(value))
 
 function duelCommit(m) {
   const game = duels[id]
+  motion.way = game.way?.(g.s, m)
   g.s = game.play(g.s, m)
   g.last = [m.f, m.t].filter((c) => c != null)
   g.sel = []
@@ -98,7 +100,7 @@ function duelCommit(m) {
     if (g.seen[key] > 2) end = { win: -1, why: 'The same position came up three times.' }
   }
   if (end) finish(end.win < 0 ? null : !end.win, end.why)
-  else if (g.s.t) g.auto = game.pace || 620
+  else if (g.s.t) g.auto = game.notice?.(g.s) ? 2600 : game.pace || 620
 }
 function duel(mode, x, y) {
   const game = duels[id]
@@ -126,11 +128,12 @@ function duel(mode, x, y) {
       for (const m of game.moves(g.s))
         if (m.f == null ? !m.piece : m.f === g.sel[0]) tap.set(m.t, `act(${m.t})`)
     look = { tap, live: !g.end, last: g.last, sel: g.sel[0], name: game.name }
+    const notice = game.notice?.(g.s)
     return [
       game.draw(g.s),
-      g.auto ? 'Your rival is thinking' : game.title?.(g.s) || 'Your turn',
-      game.goal,
-      '',
+      notice?.title || (g.auto ? 'Your rival is thinking' : game.title?.(g.s) || 'Your turn'),
+      notice?.text || game.goal,
+      notice?.buttons || '',
       game.goal,
     ]
   }
@@ -169,10 +172,16 @@ function duelDiagram(row, solved) {
     [text, ...marks] = rest.split(' '),
     named = (mark) => marks.filter((m) => m[0] === mark).map((m) => game.at(m.slice(1))),
     right = named('!'),
-    s = game.read(text)
+    begin = game.read(text)
+  let s = begin
   look = { glow: [...named('*'), ...(solved ? right : [])] }
   if (right.length && !solved) {
     look.tap = new Map(arr(game.cells).map((c) => [c, `lessonTap(${right.includes(c)},this)`]))
+  }
+  // In a sowing game the right answer is played out.
+  if (right.length && solved && game.way) {
+    motion.way = game.way(s, { t: right[0] })
+    s = game.play(s, { t: right[0] })
   }
   return game.draw(s)
 }

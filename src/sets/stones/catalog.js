@@ -4,7 +4,7 @@ addSet('stones', {
   first: 500,
   categories: ['Sowing', 'Taking', 'Lines'],
   featured: [500, 'Pick up a pit, drop the stones one by one, and count your way to more.'],
-  shared: ['app/pieces.css', 'style.css', 'app/duel', 'stones'],
+  shared: ['app/pieces.css', 'style.css', 'app/duel', 'stones', 'sow'],
   scripts: () => [],
   engine: () => duel,
   drag: true,
@@ -42,15 +42,15 @@ addSet('stones', {
   ],
   art(i, large) {
     const pit = (x, y, n, tone = 0) =>
-        `<ellipse cx="${x}" cy="${y}" rx="37" ry="40" fill="#3a2114"/>` +
+        `<ellipse cx="${x}" cy="${y}" rx="37" ry="40" fill="#24110a" stroke="#c9a25c" stroke-width="2.500"/>` +
         arr(n)
           .map(
             (k) =>
-              `<circle cx="${x + [0, -14, 14, -6, 9][k]}" cy="${y + [0, 13, 12, -17, -15][k]}" r="11" fill="${['#e9c98a', '#7fb0a4', '#c9695c', '#efe7d2', '#8d9cc4'][(k + tone) % 5]}" stroke="#0005"/>`,
+              `<circle cx="${x + [0, -14, 14, -6, 9][k]}" cy="${y + [0, 13, 12, -17, -15][k]}" r="11" fill="${['#eeb04a', '#3fae8c', '#d6473f', '#f4ecdc', '#5a83d6'][(k + tone) % 5]}" stroke="#0005"/>`,
           )
           .join(''),
       wood = (w, h) =>
-        `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="44" fill="#8d5a34" stroke="#5f3a20" stroke-width="5"/>`,
+        `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="44" fill="#6b3b22" stroke="#3a1d0f" stroke-width="5"/><rect x="${9 - w / 2}" y="${9 - h / 2}" width="${w - 18}" height="${h - 18}" rx="36" fill="none" stroke="#c9a25c" stroke-width="2"/>`,
       stone = (x, y, dark) => place3(x, y, 0, drawMan(dark, 21)),
       grid =
         '<rect x="-150" y="-150" width="300" height="300" rx="8" fill="#d9ad6b"/><path d="' +
