@@ -55,9 +55,9 @@
     buzzes = !apple && !!navigator.vibrate && matchMedia('(pointer: coarse)').matches
   let feel = recall('vibration') !== 'off'
   let pulse = () => {}
-  function touch(type) {
-    if (!feel || !patterns[type]) return
-    if (buzzes) navigator.vibrate(patterns[type])
+  function touch(type, pattern) {
+    if (!feel || !(pattern || patterns[type])) return
+    if (buzzes) navigator.vibrate(pattern || patterns[type])
     // A tap has ticked already. Before iOS 26.5 a script may tick for a drop as well.
     else if (ticks && now() - tapped > 200) pulse()
   }
@@ -126,7 +126,7 @@
         audio = new AudioContext()
       }
       if (audio.state !== 'running') audio.resume().catch(() => {})
-      effects ??= import(new URL('audio.js', here).href)
+      effects ??= import(new URL('audio.js' + new URL(here).search, here).href)
         .then((m) => m.createEffects(audio))
         .catch(() => {
           effects = null
@@ -135,11 +135,25 @@
       enabled = false
     }
   }
+  // Turn moments into the vibrate format: on, off, on, off.
+  function beats(knocks) {
+    const list = [0]
+    let at = 0
+    for (const [seconds, force] of knocks) {
+      const wait = Math.round(seconds * 1000) - at,
+        buzz = Math.round(4 + force * 12)
+      if (wait < 12) continue
+      list.push(wait, buzz)
+      at += wait + buzz
+    }
+    return list
+  }
   const kit = () => (typeof catalog === 'undefined' ? '' : catalog[id]?.set)
   function cue(type, delay = 0) {
     const asked = now(),
       mine = asked - touched < (type === 'win' || type === 'success' ? 4000 : 400)
-    if (mine) touch(type)
+    // Thrown dice are felt when they hit. delay then lists [seconds, force].
+    if (mine) touch(type, type === 'throw' && beats(delay))
     if (!enabled || !effects) return
     effects.then((play) => {
       // A sound that arrives late is worse than none.

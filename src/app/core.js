@@ -39,7 +39,7 @@ function tabs(i) {
     )
     .join('')
 }
-let data = { favs: [], basics: {}, lessons: {}, sessions: {}, stats: {}, labs: {} },
+let data = { favs: [], basics: {}, lessons: {}, sessions: {}, stats: {}, labs: {}, dice: {} },
   filter = '',
   query = '',
   id,
@@ -49,7 +49,7 @@ let data = { favs: [], basics: {}, lessons: {}, sessions: {}, stats: {}, labs: {
   aid = false
 try {
   const saved = JSON.parse(localStorage.getItem('academy4') || '{}')
-  for (const field of ['lessons', 'sessions', 'stats', 'labs']) {
+  for (const field of ['lessons', 'sessions', 'stats', 'labs', 'dice']) {
     if (saved?.[field] && typeof saved[field] === 'object' && !Array.isArray(saved[field]))
       data[field] = saved[field]
   }
@@ -134,6 +134,7 @@ function openSet(key, fromTop = true) {
     document.querySelector('.search input').value = ''
   }
   filterLibrary()
+  freshen()
 }
 const palettes = [
   '#347761,#153e34',
@@ -214,7 +215,12 @@ function favorite(i) {
 }
 function classic(i, t) {
   flush()
-  location.href = 'sets/cards/classics/index.html?game=' + { 4: 0, 1: 1, 5: 2 }[i] + '&mode=' + t
+  location.href =
+    'sets/cards/classics/index.html?game=' +
+    { 4: 0, 1: 1, 5: 2 }[i] +
+    '&mode=' +
+    t +
+    version.replace('?', '&')
 }
 function learn(i) {
   if (!ready(['app/motion', 'app/learn', ...parts(i, ['lessons'])], () => learn(i))) return
@@ -288,6 +294,25 @@ const cap = (t) => '<div class=cap>' + t + '</div>',
 // Share in-flight downloads and ignore completions after a later navigation.
 const pending = new Map(),
   loaded = new Set()
+// The build adds ?v=... to this script's address. Everything loaded later gets the same.
+const version = new URL(document.currentScript.src).search
+// An open tab can be days old. Move to a newer version, but only from the shelf, where nothing
+// is lost. Ask for the page past the browser's own copy, and never try the same version twice.
+let checked = 0
+async function freshen() {
+  const shelved = () => $('grid') && !query && !document.hidden
+  if (!version || !shelved() || Date.now() - checked < 60000) return
+  checked = Date.now()
+  try {
+    const now = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim()
+    if (!/^\w{10}$/.test(now) || version === '?v=' + now) return
+    if (sessionStorage.getItem('stonepath.update') === now) return
+    sessionStorage.setItem('stonepath.update', now)
+    await fetch(location.pathname, { cache: 'reload' })
+    if (shelved()) location.reload()
+  } catch {}
+}
+document.addEventListener('visibilitychange', freshen)
 function fetchScript(name) {
   if (!pending.has(name))
     pending.set(
@@ -297,11 +322,11 @@ function fetchScript(name) {
           script = document.createElement(style ? 'link' : 'script')
         if (style) {
           script.rel = 'stylesheet'
-          script.href = name
+          script.href = name + version
         } else {
           // Download together but run in the order asked for.
           script.async = false
-          script.src = name + '.js'
+          script.src = name + '.js' + version
         }
         script.onload = () => {
           loaded.add(name)
@@ -434,16 +459,19 @@ function letGo() {
 const draggable = [2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 23, 24, 25, 26, 27, 28, 29]
 // Opponents move on a timer so each step can be followed.
 let turn
-function schedule() {
+function schedule(rest = 0) {
   clearTimeout(turn)
   if (!g.auto || g.end) return
   const game = g,
     page = navigation
-  turn = setTimeout(() => {
-    if (g !== game || navigation !== page) return
-    engine()('step')
-    paint()
-  }, g.auto)
+  turn = setTimeout(
+    () => {
+      if (g !== game || navigation !== page) return
+      engine()('step')
+      paint()
+    },
+    Math.max(g.auto, rest),
+  )
 }
 function paint() {
   const rolled = g.rolled,
@@ -492,8 +520,8 @@ function paint() {
       '</div></div></div>',
     'game' + id + deals,
   )
-  if (rolled) motion.tumble()
-  schedule()
+  // Let the dice come to rest before the rival goes on.
+  schedule(rolled ? motion.tumble() + 350 : 0)
 }
 function showRules() {
   modal(catalog[id].name, rules[id])

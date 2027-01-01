@@ -396,3 +396,29 @@ test('the recordings load and every set has a sound of its own', async ({ page }
     expect(peak, name).toBeLessThan(1)
   }
 })
+
+test('dice are thrown as cubes, a double shows two dice and every roll is counted', async ({
+  page,
+}) => {
+  await open(page, 300)
+  await page.evaluate(() => {
+    clearTimeout(turn)
+    delete g.plan
+    data.dice = {}
+    Object.assign(g, { turn: 0, phase: 'roll', dice: [], auto: 0 })
+    paint()
+    const draw = below
+    const next = [3, 3]
+    window.below = (n) => (next.length ? next.shift() : draw(n))
+    act(-1)
+  })
+  await expect(page.locator('.throw .cube')).toHaveCount(2)
+  await expect(page.locator('.throw')).toHaveCount(0, { timeout: 3000 })
+  const dice = page.locator('.middle .die')
+  await expect(dice).toHaveCount(2)
+  await expect(dice.first()).toBeVisible()
+  await expect(page.locator('.middle small')).toHaveText(['×2', '×2'])
+  await page.getByRole('button', { name: 'Check the dice' }).click()
+  await expect(page.locator('.dicelog tr').nth(1)).toContainText('10')
+  await expect(page.locator('.dicelog tr').nth(2)).toContainText('1 · 100%')
+})

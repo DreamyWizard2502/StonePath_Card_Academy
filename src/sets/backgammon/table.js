@@ -138,8 +138,9 @@ function drawTable(s, opts = {}) {
     '</div>'
   )
 }
-const bgDie = (n, look = '') =>
-  `<span class="die ${look}" aria-label="Die: ${n}"><b class="pips p${n}"></b></span>`
+// A die of a double is played twice, so it carries the number of moves it has left.
+const bgDie = (n, look = '', uses = 0) =>
+  `<span class="die ${look}" data-n="${n}" aria-label="Die: ${n}${uses ? ', ' + uses + ' moves left' : ''}"><b class="pips p${n}"></b>${uses ? `<small>×${uses}</small>` : ''}</span>`
 // Lessons: "board w24x2 w13x5 b6x5 d3 d1 *8 !5". b counts in your numbers. w0 is off, w25 the bar.
 function bgDiagram(row, solved) {
   const s = { p: [[], []], pin: {} },

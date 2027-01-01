@@ -5,7 +5,7 @@ const words6 = ['', 'one', 'two', 'three', 'four', 'five', 'six'],
 function die(n, look = '', tap = '', name = '') {
   const tag = tap ? 'button' : 'span',
     label = (name ? name + ': ' : '') + (n ? words6[n] : 'hidden')
-  return `<${tag} class="die ${look}${n ? '' : ' cup'}" aria-label="${label}" ${tap ? `onclick="${tap}"` : ''} ${/held/.test(look) ? 'aria-pressed="true"' : ''}>${n ? `<b class="pips p${n}"></b>` : ''}</${tag}>`
+  return `<${tag} class="die ${look}${n ? '' : ' cup'}"${n ? ` data-n="${n}"` : ''} aria-label="${label}" ${tap ? `onclick="${tap}"` : ''} ${/held/.test(look) ? 'aria-pressed="true"' : ''}>${n ? `<b class="pips p${n}"></b>` : ''}</${tag}>`
 }
 const diceRow = (inner) => '<div class="dicerow">' + inner + '</div>'
 const scoreline = (list) =>

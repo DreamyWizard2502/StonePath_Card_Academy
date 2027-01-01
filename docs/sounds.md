@@ -12,7 +12,7 @@
 | Pencil                    | [OpenGameArt](https://opengameart.org), through the npm package `game-sound-effects`                                |
 | Hint, right answer, a win | Soft mallets on wooden bars, calculated in [`scripts/sounds.py`](../scripts/sounds.py). The only ones not recorded. |
 
-[`scripts/sounds.py`](../scripts/sounds.py) trims, balances and mixes them, and prints the clip table that [`src/app/audio.js`](../src/app/audio.js) needs. Buttons make no sound. A rival's pieces are quieter than yours.
+[`scripts/sounds.py`](../scripts/sounds.py) trims, balances and mixes them, and prints the clip table that [`src/app/audio.js`](../src/app/audio.js) needs. Thrown dice knock once for every time a corner meets the table, as loudly as it hit ([`src/app/throw.js`](../src/app/throw.js)). Buttons make no sound. A rival's pieces are quieter than yours.
 
 ## Touch
 

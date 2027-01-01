@@ -96,9 +96,50 @@ function rollDice() {
   g.shown = [a, b]
   g.dice = a === b ? [a, a, a, a] : [a, b]
 }
+// Every roll is counted, so that anybody can check the dice. w is 0 for you and 1 for the rival.
+function countRoll(w) {
+  const { n, doubles, faces } = (data.dice.backgammon ??= {
+      n: [0, 0],
+      doubles: [0, 0],
+      faces: [Array(6).fill(0), Array(6).fill(0)],
+    }),
+    [a, b] = g.shown
+  n[w]++
+  doubles[w] += a === b
+  faces[w][a - 1]++
+  faces[w][b - 1]++
+}
+function showDice() {
+  const r = data.dice.backgammon
+  if (!r)
+    return modal(
+      'Your dice so far',
+      'Nothing has been rolled yet. The first roll starts the count.',
+    )
+  const each = (f) => `<td>${f(0)}</td><td>${f(1)}</td>`,
+    share = (v, n) => (n ? Math.round((v / n) * 100) + '%' : '–'),
+    row = (name, f, fair) => `<tr><th>${name}</th>${each(f)}<td>${fair}</td></tr>`
+  modal(
+    'Your dice so far',
+    'Both of you use the same fair dice. A few dozen rolls can look lopsided. Over hundreds they even out. The roll that decides who starts is not counted.</p>' +
+      '<table class="dicelog"><tr><th></th><th>You</th><th>Rival</th><th>Expected</th></tr>' +
+      row('Rolls', (w) => r.n[w], '') +
+      row('Doubles', (w) => `${r.doubles[w]} · ${share(r.doubles[w], r.n[w])}`, '17%') +
+      arr(6)
+        .map((i) =>
+          row(
+            `<span class="die" aria-label="${i + 1}"><b class="pips p${i + 1}"></b></span>`,
+            (w) => share(r.faces[w][i], r.n[w] * 2),
+            '17%',
+          ),
+        )
+        .join('') +
+      '</table><p>',
+  )
+}
 // A checker on the bar has to move first, so it is always the one in hand.
 const picked = () => (g.p[0].includes(25) ? 25 : g.sel[0])
-// A double is played four times, which surprises people who see four dice appear.
+// A double is played four times, which surprises people who are new to the game.
 function toPlay() {
   const n = g.dice.length
   if (!g.shown || g.shown[0] !== g.shown[1]) return g.dice.join(' and ') + ' to play.'
@@ -170,6 +211,7 @@ function backgammon(mode, x, y) {
   } else if (mode === 'step') {
     if (!g.plan) {
       rollDice()
+      countRoll(1)
       g.plan = bestTurn(here(), 1, g.dice)
       g.log =
         `Your rival rolled ${g.shown.join(' and ')}.` + (g.plan.length ? '' : ' They cannot move.')
@@ -189,6 +231,7 @@ function backgammon(mode, x, y) {
     g.msg = ''
     if (x === -1) {
       rollDice()
+      countRoll(0)
       g.phase = 'move'
       g.log = ''
       if (!legal(here(), 0, g.dice).length) {
@@ -239,13 +282,16 @@ function backgammon(mode, x, y) {
       dice =
         g.phase === 'roll' && !g.turn
           ? ''
-          : (twin ? [...shown, ...shown] : shown)
-              .map((n) => {
-                const i = left.indexOf(n)
-                if (i >= 0) left.splice(i, 1)
+          : shown
+              .map((n, k) => {
+                // Two dice, as at a real board. In a double the left one gives its moves first.
+                const uses = twin
+                  ? Math.min(2, Math.max(0, left.length - (k ? 0 : 2)))
+                  : +left.includes(n)
                 return bgDie(
                   n,
-                  (g.turn ? 'theirs ' : '') + (i < 0 && g.phase !== 'rival' ? 'used' : 'fresh'),
+                  (g.turn ? 'theirs ' : '') + (!uses && g.phase !== 'rival' ? 'used' : 'fresh'),
+                  twin ? uses : 0,
                 )
               })
               .join('')
@@ -255,7 +301,8 @@ function backgammon(mode, x, y) {
         tap,
         pick: held,
         dice,
-      }) + `<div class="cap">Pips to go · you ${pipCount(g.p[0])}, rival ${pipCount(g.p[1])}</div>`,
+      }) +
+        `<div class="cap">Pips to go · you ${pipCount(g.p[0])}, rival ${pipCount(g.p[1])}</div><button class="dicebtn" onclick="showDice()">Check the dice</button>`,
       g.turn
         ? 'Your rival’s turn'
         : { roll: 'Your turn', move: 'Move your checkers', done: 'Turn over' }[g.phase],

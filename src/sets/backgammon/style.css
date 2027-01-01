@@ -220,6 +220,44 @@
 .felt .middle .die {
   width: max(30px, calc(var(--c) * 0.95));
 }
+/* Moves a die of a double has left. */
+.middle .die small {
+  position: absolute;
+  top: -9px;
+  right: -11px;
+  padding: 2px 5px;
+  border-radius: 9px;
+  background: #ffcf62;
+  color: #2d1708;
+  font: 700 11px/1.1 Arial;
+}
+.dicebtn {
+  align-self: center;
+  margin: -12px 0 -8px;
+  padding: 9px 12px;
+  color: #f0cf8e;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dicelog {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+.dicelog :is(td, th) {
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.dicelog .die {
+  display: inline-block;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #cbb995;
+  border-radius: 20%;
+  background: #fffef8;
+}
 .felt.lesson .bgboard {
   width: 100%;
   align-self: center;

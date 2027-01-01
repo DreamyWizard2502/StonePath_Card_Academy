@@ -71,7 +71,9 @@ const wood = ['wood', 1, 1],
   rolls = { coins: 'coin', dreidel: 'wood' }
 
 export async function createEffects(context) {
-  const file = await fetch(new URL('sounds.mp3', import.meta.url)),
+  const file = await fetch(
+      new URL('sounds.mp3' + new URL(import.meta.url).search, import.meta.url),
+    ),
     sheet = await context.decodeAudioData(await file.arrayBuffer()),
     samples = sheet.getChannelData(0),
     out = context.createGain(),
@@ -102,6 +104,11 @@ export async function createEffects(context) {
   }
   // kit is the set being played, delay the time a piece needs to land, volume lower for a rival.
   return (type, kit, delay = 0, volume = 1) => {
+    // Dice: one knock for every time a corner meets the table, as hard as it hit.
+    if (type === 'throw') {
+      for (const [at, force] of delay) hit('wood', volume * (0.12 + force * 0.8), at, 1.3)
+      return
+    }
     // Several pieces landing together should sound like one event.
     if (context.currentTime - (recent[type] ?? -1) < 0.07) return
     recent[type] = context.currentTime
