@@ -9,22 +9,23 @@ const kindOf = (v) => Math.floor(v / 100),
 // The frame names every square, because the hints and the lessons do. Extra is html above and
 // below the board.
 function drawSquares(s, piece, [above, below] = ['', '']) {
-  const files = `<div class="files" aria-hidden="true">${[...'abcdefgh'].map((x) => `<b>${x}</b>`).join('')}</div>`,
-    ranks = `<div class="ranks" aria-hidden="true">${arr(8)
-      .map((n) => `<b>${8 - n}</b>`)
-      .join('')}</div>`
+  // Empty strips on the far sides keep the frame even.
+  const files = (names) =>
+      `<div class="files" aria-hidden="true">${[...names].map((x) => `<b>${x}</b>`).join('')}</div>`,
+    ranks = (names) =>
+      `<div class="ranks" aria-hidden="true">${[...names].map((x) => `<b>${x}</b>`).join('')}</div>`
   return (
     '<div class="duelboard chessframe">' +
     above +
-    files +
-    ranks +
+    files('') +
+    ranks('87654321') +
     '<div class="chessboard">' +
     s.b
       .map((v, i) => cell(i, v ? piece(v, i) : '', (rowOf(i) + colOf(i)) % 2 ? 'dark' : 'light'))
       .join('') +
     '</div>' +
-    ranks +
-    files +
+    ranks('') +
+    files('abcdefgh') +
     below +
     '</div>'
   )
