@@ -278,3 +278,27 @@ for (const [name, touch, viewport] of [
       }
     })
   })
+
+test('a checker on the bar shows where it comes in, and the board is numbered', async ({
+  page,
+}) => {
+  await open(page, 300)
+  await page.evaluate(() => {
+    Object.assign(g, { turn: 0, auto: 0, phase: 'move', shown: [3, 5], dice: [3, 5], sel: [] })
+    g.p = [
+      [25, 16, 13, 13, 13, 9, 9, 8, 8, 8, 6, 6, 2, 2, 2],
+      [24, 24, 18, 13, 13, 13, 8, 8, 8, 8, 6, 6, 6, 6, 3],
+    ]
+    paint()
+  })
+  const numbers = await page.locator('.rail b').allTextContents()
+  expect(numbers.map(Number).sort((a, b) => a - b)).toEqual(
+    Array.from({ length: 24 }, (_, i) => i + 1),
+  )
+  await expect(page.locator('.rail b.on')).toHaveText(['20', '22'])
+  await page.locator('[data-point="22"] .land').click()
+  expect(await page.evaluate(() => [g.p[0].includes(25), g.p[1].includes(25)])).toEqual([
+    false,
+    true,
+  ])
+})
