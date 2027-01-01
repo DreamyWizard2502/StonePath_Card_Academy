@@ -39,7 +39,7 @@ function tabs(i) {
     )
     .join('')
 }
-let data = { favs: [], basics: {}, lessons: {}, sessions: {}, stats: {}, labs: {} },
+let data = { favs: [], basics: {}, lessons: {}, sessions: {}, stats: {}, labs: {}, dice: {} },
   filter = '',
   query = '',
   id,
@@ -49,7 +49,7 @@ let data = { favs: [], basics: {}, lessons: {}, sessions: {}, stats: {}, labs: {
   aid = false
 try {
   const saved = JSON.parse(localStorage.getItem('academy4') || '{}')
-  for (const field of ['lessons', 'sessions', 'stats', 'labs']) {
+  for (const field of ['lessons', 'sessions', 'stats', 'labs', 'dice']) {
     if (saved?.[field] && typeof saved[field] === 'object' && !Array.isArray(saved[field]))
       data[field] = saved[field]
   }
@@ -459,16 +459,19 @@ function letGo() {
 const draggable = [2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 23, 24, 25, 26, 27, 28, 29]
 // Opponents move on a timer so each step can be followed.
 let turn
-function schedule() {
+function schedule(rest = 0) {
   clearTimeout(turn)
   if (!g.auto || g.end) return
   const game = g,
     page = navigation
-  turn = setTimeout(() => {
-    if (g !== game || navigation !== page) return
-    engine()('step')
-    paint()
-  }, g.auto)
+  turn = setTimeout(
+    () => {
+      if (g !== game || navigation !== page) return
+      engine()('step')
+      paint()
+    },
+    Math.max(g.auto, rest),
+  )
 }
 function paint() {
   const rolled = g.rolled,
@@ -517,8 +520,8 @@ function paint() {
       '</div></div></div>',
     'game' + id + deals,
   )
-  if (rolled) motion.tumble()
-  schedule()
+  // Let the dice come to rest before the rival goes on.
+  schedule(rolled ? motion.tumble() + 350 : 0)
 }
 function showRules() {
   modal(catalog[id].name, rules[id])

@@ -4,7 +4,7 @@ addSet('backgammon', {
   first: 300,
   categories: ['Race', 'Pinning'],
   featured: [300, 'A race with ambushes. Five thousand years old and still fresh.'],
-  shared: ['app/pieces.css', 'style.css', 'table'],
+  shared: ['app/pieces.css', 'app/throw', 'style.css', 'table'],
   scripts: () => ['backgammon'],
   engine: () => backgammon,
   drag: true,

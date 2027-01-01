@@ -67,7 +67,7 @@ The check runs formatting, rule tests, a production build and Chromium tests. Pr
 
 ## Inside the project
 
-- [`src/app/`](src/app/) is what every game shares: [navigation, storage and undo](src/app/core.js), [lessons](src/app/learn.js), [motion, dragging and the hint timer](src/app/motion.js), [sound](src/app/audio.js), [what a move sounds and feels like](src/app/feedback.js) and the [opponent for open board games](src/app/duel.js).
+- [`src/app/`](src/app/) is what every game shares: [navigation, storage and undo](src/app/core.js), [lessons](src/app/learn.js), [motion, dragging and the hint timer](src/app/motion.js), [thrown dice](src/app/throw.js), [sound](src/app/audio.js), [what a move sounds and feels like](src/app/feedback.js) and the [opponent for open board games](src/app/duel.js).
 - [`src/sets/`](src/sets/) has one folder for each thing in the house. In every folder, `catalog.js` lists the games and the files they need, `lessons.js` teaches them and `rules.js` holds the full rules. The other files are the games.
 - [`src/app/sets.js`](src/app/sets.js) explains how a set registers itself and what a game has to answer. To add a game, append it to the end of its catalog so that saved games keep their numbers. To add a set, make a folder and list its catalog in [`src/index.html`](src/index.html).
 - [`tests/rules/`](tests/rules/) checks rules without a browser. [`tests/browser/`](tests/browser/) plays the finished build.

@@ -200,6 +200,7 @@ const motion = (() => {
     )
   }
   function paint(root, html, key) {
+    window.throwDice?.stop()
     unhint()
     release()
     template.innerHTML = html
@@ -505,10 +506,15 @@ const motion = (() => {
   addEventListener('blur', abandon)
   addEventListener('click', onClick, true)
   addEventListener('dragstart', (e) => e.target.closest?.('.card') && e.preventDefault())
-  // Dice that were just thrown spin into place, each a little later than the last.
+  // Whatever was just thrown tumbles into place. Returns how long that takes in milliseconds.
+  // Dice are cubes (throw.js). Coins and tops spin, each a little later than the last.
   function tumble() {
+    const thrown = [...document.querySelectorAll('[data-live] .die.fresh')],
+      dice = thrown.filter((el) => el.dataset.n)
+    if (!thrown.length) return 0
+    if (dice.length && window.throwDice && !calm.matches) return window.throwDice(dice)
     window.tableCue?.('roll')
-    if (calm.matches) return
+    if (calm.matches) return 0
     document.querySelectorAll('[data-live] .die.fresh').forEach((el, i) =>
       el.animate(
         [
@@ -522,6 +528,7 @@ const motion = (() => {
         { duration: 430 + i * 45, easing: ease, fill: 'backwards' },
       ),
     )
+    return 500
   }
   return { paint, hint, toast, nudge, tumble }
 })()
