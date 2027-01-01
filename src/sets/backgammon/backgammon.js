@@ -202,9 +202,10 @@ function backgammon(mode, x, y) {
       g.dice = []
       g.auto = 350
     } else if (g.phase === 'move') {
+      // A gold dot says from and to. A tap on your own checker picks it up instead, unless it
+      // could not move anyway: then it means the point below it.
       const from = y == null ? picked() : x,
-        to = y ?? x,
-        path = from == null ? null : trips(from).get(to)
+        path = from == null || (y == null && trips(x).size) ? null : trips(from).get(y ?? x)
       if (path) {
         g.sel = []
         g.log = ''
@@ -229,7 +230,9 @@ function backgammon(mode, x, y) {
   } else {
     const live = g.phase === 'move' && !g.turn && !g.end,
       held = live ? picked() : null,
-      tap = new Map(held == null ? [] : [...trips(held).keys()].map((p) => [p, `act(${p})`])),
+      tap = new Map(
+        held == null ? [] : [...trips(held).keys()].map((p) => [p, `act(${held},${p})`]),
+      ),
       left = [...g.dice],
       shown = g.shown || [],
       twin = shown[0] === shown[1],
@@ -265,7 +268,7 @@ function backgammon(mode, x, y) {
                 held === 25
                   ? 'You were hit. Tap a gold dot at the top right to come back in.'
                   : held != null
-                    ? 'Tap a gold dot.'
+                    ? 'Tap a gold dot, or another checker to pick that one up instead.'
                     : `Tap or drag a cream checker. ${toPlay()}`,
               done: 'Undo if you want to change it, or pass the dice.',
             }[g.phase]),

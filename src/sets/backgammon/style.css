@@ -186,8 +186,16 @@
   align-items: flex-start;
   justify-content: center;
 }
+/* Your own checkers on a lit point can still be picked up instead. The tip of the point plays. */
+.bgpoint .land.tip {
+  bottom: 42%;
+}
 .upper .land {
   align-items: flex-end;
+}
+.bgpoint.upper .land.tip {
+  top: 42%;
+  bottom: 0;
 }
 .bgpoint .land::after {
   width: 52%;

@@ -93,7 +93,7 @@ function drawTable(s, opts = {}) {
       room = kind.includes('off') ? 15 : 4.6
     return `<div class="bgpoint ${kind}${opts.glow?.includes(p) ? ' glow' : ''}" data-point="${p}" style="--lap:${n > room ? (((n - room) / (n - 1)) * 100).toFixed(1) : 0}%${area}"><div class="men">${men.map((m) => m.html).join('')}</div>${
       opts.tap?.has(p)
-        ? `<button class="land" aria-label="${name}" onclick="${opts.tap.get(p)}"></button>`
+        ? `<button class="land${men.some((m) => !m.w) && p ? ' tip' : ''}" aria-label="${name}" onclick="${opts.tap.get(p)}"></button>`
         : ''
     }${n > 5 ? `<small>${n}</small>` : ''}</div>`
   }

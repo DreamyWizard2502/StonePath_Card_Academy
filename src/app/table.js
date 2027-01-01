@@ -1,62 +1,7 @@
-// Shared by the academy and classic tables. Keep effects out of the rules.
+// Card faces and the entrance of cards outside a live table, for the academy and the classics.
 ;(() => {
   const root = document.querySelector('#app'),
     motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const toggle = document.createElement('button')
-  toggle.id = 'sound'
-  toggle.setAttribute('aria-label', 'Sound effects')
-  toggle.innerHTML =
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path d="M3 3l18 18"/></svg>'
-  document.querySelector('.bar,body>header:not(:has(.bar))').append(toggle)
-  let enabled = false,
-    audio,
-    effects
-  try {
-    enabled = localStorage.getItem('stonepath.audio') === 'on'
-  } catch {}
-  function sync() {
-    toggle.setAttribute('aria-pressed', String(enabled))
-    toggle.title = enabled ? 'Mute sound effects' : 'Enable sound effects'
-  }
-  sync()
-  const url = new URL('audio.js', document.currentScript.src)
-  function cue(type) {
-    if (!enabled || !audio) return
-    effects ??= import(url.href).then((m) => m.createEffects(audio)).catch(() => null)
-    effects.then((play) => {
-      if (enabled) play?.(type)
-    })
-  }
-  window.tableCue = cue
-  document.addEventListener(
-    'click',
-    (event) => {
-      const target = event.target.closest('button')
-      if (!target) return
-      if (target === toggle) {
-        enabled = !enabled
-        sync()
-        try {
-          localStorage.setItem('stonepath.audio', enabled ? 'on' : 'off')
-        } catch {}
-        if (!enabled) audio?.suspend().catch(() => {})
-      }
-      if (!enabled) return
-      try {
-        audio ??= new AudioContext()
-        if (audio.state !== 'running') audio.resume().catch(() => {})
-        if (!target.matches('.card')) cue('tap')
-        else if (!target.closest('[data-live]')) cue('slide')
-        else effects ??= import(url.href).then((m) => m.createEffects(audio)).catch(() => null)
-      } catch {
-        enabled = false
-        sync()
-        toggle.title = 'Audio unavailable'
-      }
-    },
-    true,
-  )
-
   // Print pips on roomy cards. Overlapping cards keep the simple face.
   window.printCards = (scope) => {
     for (const card of scope.querySelectorAll('.card:not(.mj, .bone, .man)')) {
@@ -78,7 +23,7 @@
     const cards = Array.from(root.querySelectorAll('.card'))
     if (!cards.length) return
     window.printCards(root)
-    cue('deal')
+    tableCue('slide')
     if (motion.matches) return
     cards.slice(0, 14).forEach((card, i) =>
       card.animate(

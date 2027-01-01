@@ -41,7 +41,8 @@ for (const name of files)
     for (const link of links(await readFile(join(source, name), 'utf8'), name)) joined.delete(link)
 const first = new Set(['index.html', 'icon.svg', 'app/first.js', 'app/first.css'])
 let initial = 0,
-  all = 0
+  all = 0,
+  sound = 0
 for (const name of [...files, 'app/first.js', 'app/first.css']) {
   if (joined.has(name)) continue
   const ext = extname(name).slice(1)
@@ -62,13 +63,19 @@ for (const name of [...files, 'app/first.js', 'app/first.css']) {
   }
   await mkdir(dirname(join(out, name)), { recursive: true })
   await writeFile(join(out, name), bytes)
+  // Recordings wait until somebody turns the sound on, and have a budget of their own.
+  if (ext === 'mp3') {
+    sound += bytes.length
+    continue
+  }
   const size = gzipSync(bytes).length
   all += size
   if (first.has(name)) initial += size
 }
-console.log('Gzip bytes (individual files)', { initial, all })
-const budget = { initial: 25000, all: 260000 }
-if (initial > budget.initial || all > budget.all) throw new Error('Exceeded static asset budget')
+console.log('Gzip bytes (individual files)', { initial, all, sound })
+const budget = { initial: 25000, all: 260000, sound: 150000 }
+if (initial > budget.initial || all > budget.all || sound > budget.sound)
+  throw new Error('Exceeded static asset budget')
 for (const name of files)
   if (extname(name) === '.html')
     for (const link of links(await readFile(join(out, name), 'utf8'), name))
