@@ -1,4 +1,4 @@
-![Stonepath Card Academy — 94 games from things you have at home, each with a walkthrough](docs/academy.svg)
+![Stonepath Card Academy — 99 games from things you have at home, each with a walkthrough](docs/academy.svg)
 
 [**Play Stonepath on GitHub Pages**](https://dreamywizard2502.github.io/StonePath_Card_Academy/)
 
@@ -31,7 +31,7 @@ The speaker button turns on table sounds, which are recordings of real cards, wo
 | Backgammon set | Backgammon, Hypergammon, Nackgammon, Plakoto, Fevga, Narde, Acey-Deucey, Gul Bara                                                                                                                                                                                                                                  |
 | Chessboard     | Chess, King of the Hill, Pawn Battle, Checkers, Giveaway Checkers, Fox and Hounds                                                                                                                                                                                                                                  |
 | Cribbage board | Cribbage, Five-Card Cribbage, Three-Player Cribbage, Partner Cribbage, Cribbage Solitaire, Muggins                                                                                                                                                                                                                 |
-| Mahjong        | Mahjong Solitaire, Four Rivers, Mahjong                                                                                                                                                                                                                                                                            |
+| Mahjong        | Mahjong Solitaire, Four Rivers, Mahjong, Hong Kong Mahjong, Riichi Mahjong, Chinese Official, Taiwanese Mahjong, American Mahjong                                                                                                                                                                                  |
 | Pen and paper  | Tic-Tac-Toe, Dots and Boxes, Hangman, Battleships                                                                                                                                                                                                                                                                  |
 | Stones         | Mancala, Oware, Nim, Gomoku, Nine Men’s Morris                                                                                                                                                                                                                                                                     |
 | Marbles        | Ringer, Marble Solitaire, Chinese Checkers                                                                                                                                                                                                                                                                         |
@@ -39,7 +39,7 @@ The speaker button turns on table sounds, which are recordings of real cards, wo
 | Coins          | Penney’s Game, Matching Pennies, Swap the Coins                                                                                                                                                                                                                                                                    |
 | Dreidel        | Dreidel                                                                                                                                                                                                                                                                                                            |
 
-The academy uses practice variants. Blackjack teaches hit and stand. Bridge scores a single non-vulnerable deal. Mahjong is a short match with simple scoring. Open **Rules** at the table for the variant in play. There are no accounts, wagers or online opponents.
+The academy uses practice variants. Blackjack teaches hit and stand. Bridge scores a single non-vulnerable deal. Plain Mahjong is a short match with simple scoring, and the five styles last one round. The American card of hands is the academy’s own, because the National Mah Jongg League owns theirs. Open **Rules** at the table for the variant in play. There are no accounts, wagers or online opponents.
 
 **Skill lab** covers expected value, conditional probability, Bayesian reasoning and game theory. Each problem explains the answer and offers a fresh example.
 

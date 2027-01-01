@@ -243,6 +243,9 @@
   border-radius: 8px;
 }
 @media (max-width: 600px) {
+  .nimrow {
+    gap: 4px;
+  }
   .lesson .nimrow .cell {
     width: 15vw;
     height: 15vw;

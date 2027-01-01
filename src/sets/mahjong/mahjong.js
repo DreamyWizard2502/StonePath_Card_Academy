@@ -1,6 +1,7 @@
-// Mahjong for four. Tiles are numbered 0 to 135 and four neighbors share a face.
+// Mahjong for four. Tiles are numbered 0 to 135 and four neighbors share a face. Flowers are 136
+// to 143 and jokers 144 to 151.
 // g.h hands, g.open claimed sets, g.river discards, g.wall what is left to draw.
-const faceOf = (t) => t >> 2,
+const faceOf = (t) => (t < 136 ? t >> 2 : t < 144 ? t - 102 : 42),
   players4 = ['You', 'Mei', 'Hiro', 'Ana'],
   matchGoal = 8
 const tallyOf = (tiles) => {
@@ -10,12 +11,12 @@ const tallyOf = (tiles) => {
 }
 // --- How far a hand is from finished: 0 needs one tile, -1 is complete.
 // For one suit: the best number of half-sets for every number of sets, with and without a pair.
+// Without runs only tiles that are alike count.
 const suitMemo = new Map()
-function suitShapes(n) {
-  const key = n.join('')
+function suitShapes(n, run) {
+  const key = (run ? '' : 'x') + n.join('')
   if (suitMemo.has(key)) return suitMemo.get(key)
-  const found = new Set(),
-    run = n.length === 9
+  const found = new Set()
   const go = (i, sets3, part, pair) => {
     while (i < n.length && !n[i]) i++
     if (i >= n.length) {
@@ -61,13 +62,13 @@ function suitShapes(n) {
   suitMemo.set(key, list)
   return list
 }
-function distance(n, done) {
+function distance(n, done, need = 4, runs = true) {
   let states = [[done, 0, 0]]
   for (const piece of [n.slice(0, 9), n.slice(9, 18), n.slice(18, 27), n.slice(27)]) {
     if (!piece.some((c) => c)) continue
     const next = new Map()
     for (const [a, b, c] of states)
-      for (const [x, y, z] of suitShapes(piece)) {
+      for (const [x, y, z] of suitShapes(piece, runs && piece.length === 9)) {
         if (c + z > 1) continue
         const k = (a + x) * 10 + c + z
         if ((next.get(k) ?? -1) < b + y) next.set(k, b + y)
@@ -76,7 +77,8 @@ function distance(n, done) {
   }
   return Math.min(
     ...states.map(
-      ([s, part, pair]) => 8 - 2 * Math.min(4, s) - Math.min(part, 4 - Math.min(4, s)) - pair,
+      ([s, part, pair]) =>
+        2 * need - 2 * Math.min(need, s) - Math.min(part, need - Math.min(need, s)) - pair,
     ),
   )
 }

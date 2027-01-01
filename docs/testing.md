@@ -14,7 +14,7 @@ Run `npm ci`, `npx playwright install chromium` and `npm run check`. On Linux ru
 
 The test shortens the computer delay and finishes active animations before aiming. For 28 card games it seeks a score or end of deal. Klondike and FreeCell have no fixed turn limit. The opening tests exercise the stock, recycling, foundations and free cells. [Separate endgames](../tests/browser/endgames.spec.js) resume saved positions with four kings left and require all 52 cards on the foundations.
 
-[Set tests](../tests/browser/sets.spec.js) play each of the 43 other games to its end by following the hints, half of them at phone width. Every hint must name controls that exist, are enabled and change the game.
+[Set tests](../tests/browser/sets.spec.js) play each of the 69 other games to its end by following the hints, half of them at phone width. Every hint must name controls that exist, are enabled and change the game.
 
 [Library tests](../tests/browser/library.spec.js) open Learn and Play for every title at each width. They walk each lesson from the basics of its set to the last question, tap the practice answers and check that the table fits.
 
@@ -26,7 +26,7 @@ The browser tests use port 4188. Set `PORT` to run two parts of the suite side b
 
 ## Performance
 
-The build sums gzip sizes of individual assets and stops above 25,000 bytes for the first visit or 260,000 bytes for everything. It also stops if a page names a file that is missing. A set costs a visitor nothing until they open it. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
+The build sums gzip sizes of individual assets and stops above 25,000 bytes for the first visit or 290,000 bytes for all pages, scripts and styles. Sound has its own limit of 150,000 bytes and pictures have 350,000, because both load only when needed. It also stops if a page names a file that is missing. A set costs a visitor nothing until they open it. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
 
 | Measurement                     | Original app | 30 card games | 73 games |
 | ------------------------------- | -----------: | ------------: | -------: |
