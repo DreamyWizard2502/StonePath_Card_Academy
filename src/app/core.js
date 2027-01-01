@@ -375,7 +375,7 @@ function finish(win, msg) {
   let t = (data.stats[id] ??= { n: 0, w: 0 })
   t.n++
   if (win) t.w++
-  if (win) tableCue('success')
+  if (win) tableCue('win')
 }
 // Undo steps through moves. Picking up or putting down a card is not a move.
 const position = () => JSON.stringify({ ...g, sel: [], msg: '' })
@@ -422,6 +422,14 @@ function back() {
   info = ''
   paint()
 }
+// Put down whatever is picked up. Undo makes way for this button while something is.
+function letGo() {
+  if (!g.sel?.length || g.end || g.auto) return
+  g.sel = []
+  g.msg = ''
+  tableCue('pick')
+  paint()
+}
 // Games where a card can be picked up. The rest are played with buttons or single taps.
 const draggable = [2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 23, 24, 25, 26, 27, 28, 29]
 // Opponents move on a timer so each step can be followed.
@@ -445,7 +453,9 @@ function paint() {
   save()
   let a = catalog[id],
     [stage, title, desc, buttons = '', tip = ''] = engine()('view')
+  const holding = g.sel?.length && !g.end && !g.auto && /class="[^"]*\bpick\b/.test(stage)
   const live =
+    (holding ? 'holding ' : '') +
     (draggable.includes(id) || setOf(id).drag ? 'drag ' : '') +
     (g.phase === 'collect' && !g.end ? 'next ' : '') +
     (g.end ? 'over' : '')
@@ -476,7 +486,7 @@ function paint() {
       (!g.end
         ? btn('Hint', 'giveHint()') +
           btn(aid ? 'Hide coach' : 'Coach', 'aid=!aid;info=&quot;&quot;;paint()') +
-          btn('Undo', 'back()', 'outline', !undo.length) +
+          (holding ? btn('Unselect', 'letGo()') : btn('Undo', 'back()', 'outline', !undo.length)) +
           btn('Restart', 'restart()')
         : btn('Review lesson', 'learn(' + id + ')')) +
       '</div></div></div>',

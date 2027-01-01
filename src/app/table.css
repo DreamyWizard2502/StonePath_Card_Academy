@@ -2,7 +2,7 @@
 #nav {
   margin-left: auto;
 }
-#sound {
+.fx {
   display: grid;
   place-items: center;
   padding: 0;
@@ -13,13 +13,56 @@
   background: #806b4510;
   border: 1px solid #806b4544;
 }
-#sound[aria-pressed='true'] {
+.fx[aria-pressed='true'] {
   background: #154c40;
   color: #fff4cd;
 }
-#sound[aria-pressed='true'] path:last-child,
-#sound[aria-pressed='false'] path:nth-child(2) {
+#audio[aria-pressed='true'] path:last-child,
+#vibration[aria-pressed='true'] path:last-child,
+#audio[aria-pressed='false'] path:nth-child(2) {
   display: none;
+}
+/* iPhones tick when a tap flips a switch, so an unseen one lies over every button (feedback.js).
+   Each button is isolated, so that its label never reaches over the next card. */
+.tick,
+.spare {
+  display: none;
+}
+.ticks {
+  :where(button) {
+    position: relative;
+  }
+  button {
+    isolation: isolate;
+  }
+  .tick {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tick input {
+    position: absolute;
+    margin: 0;
+    width: 1px;
+    height: 1px;
+    visibility: hidden;
+  }
+  button:disabled .tick {
+    display: none;
+  }
+  .spare {
+    display: block;
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    bottom: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
 }
 @media (max-width: 720px) {
   .bar,
@@ -33,7 +76,7 @@
   .bar .brand span {
     display: none;
   }
-  #sound {
+  .fx {
     width: 34px;
     height: 34px;
   }

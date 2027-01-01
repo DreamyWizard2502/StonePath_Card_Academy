@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, devices } from '@playwright/test'
 import { seeded } from './seeded.js'
 // How the tables feel: dragging, undo, double taps, hints and the quiet minute.
 async function open(page, i) {
@@ -319,4 +319,80 @@ test('the checkers board is labeled and marks a jump that must be taken', async 
   await page.locator('.must').click()
   await page.locator('[data-cell="17"] .land').click()
   await expect(page.locator('.shelf12 b').last()).toHaveText('2')
+})
+
+test('a picked piece can be put down again without moving it', async ({ page }) => {
+  await open(page, 300)
+  await page.evaluate(() => {
+    Object.assign(g, { turn: 0, phase: 'move', dice: [5, 3], shown: [5, 3], sel: [], auto: 0 })
+    paint()
+  })
+  const before = await page.evaluate(() => JSON.stringify(g.p)),
+    picked = page.locator('.felt .pick'),
+    same = () => page.evaluate(() => JSON.stringify(g.p))
+  await page.locator('[data-point="13"] .card').last().click()
+  await expect(picked).toHaveCount(1)
+  await page.getByRole('button', { name: 'Unselect' }).click()
+  await expect(picked).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+  // Your own checkers on a lit point are picked up instead of played onto.
+  await page.locator('[data-point="13"] .card').last().click()
+  await page.locator('[data-point="8"] .card').first().click()
+  await expect(page.locator('[data-point="8"] .pick')).toHaveCount(1)
+  // A tap on the empty board puts it down, and so does Escape.
+  await page.locator('.bgbar').click({ position: { x: 4, y: 40 } })
+  await expect(picked).toHaveCount(0)
+  await page.locator('[data-point="13"] .card').last().click()
+  await page.keyboard.press('Escape')
+  await expect(picked).toHaveCount(0)
+  expect(await same()).toBe(before)
+})
+
+test('on an iPhone every tap flips one unseen switch and still counts once', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+      ...devices['iPhone 14'],
+      defaultBrowserType: undefined,
+    }),
+    page = await context.newPage()
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLInputElement.prototype, 'switch', { value: true })
+    window.flips = 0
+    addEventListener('click', (e) => (flips += e.target.matches?.('.tick input') ? 1 : 0), true)
+  })
+  await open(page, 403)
+  const flips = () => page.evaluate(() => window.flips)
+  const start = await flips()
+  await page.locator('[data-live] .mine').last().tap()
+  expect(await flips()).toBe(start + 1)
+  await page.evaluate(() => enter(1000))
+  await page.locator('.match').first().tap()
+  await expect(page.locator('.match.pick')).toHaveCount(1)
+  expect(await flips()).toBe(start + 2)
+  await page.getByRole('button', { name: 'Vibration' }).tap()
+  const off = await flips()
+  await page.getByRole('button', { name: 'Unselect' }).tap()
+  expect(await flips()).toBe(off)
+  await context.close()
+})
+
+test('the recordings load and every set has a sound of its own', async ({ page }) => {
+  await page.goto('/')
+  const levels = await page.evaluate(async () => {
+    const { createEffects } = await import('./app/audio.js'),
+      peaks = {}
+    for (const kit of Object.keys(sets))
+      for (const type of ['place', 'slide', 'pick', 'deal', 'roll']) {
+        const context = new OfflineAudioContext(1, 44100, 44100)
+        ;(await createEffects(context))(type, kit)
+        const sound = (await context.startRendering()).getChannelData(0)
+        peaks[kit + ' ' + type] = sound.reduce((top, v) => Math.max(top, Math.abs(v)), 0)
+      }
+    return peaks
+  })
+  for (const [name, peak] of Object.entries(levels)) {
+    expect(peak, name).toBeGreaterThan(0.02)
+    expect(peak, name).toBeLessThan(1)
+  }
 })

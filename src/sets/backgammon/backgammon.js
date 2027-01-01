@@ -265,7 +265,7 @@ function backgammon(mode, x, y) {
                 held === 25
                   ? 'You were hit. Tap a gold dot at the top right to come back in.'
                   : held != null
-                    ? 'Tap a gold dot.'
+                    ? 'Tap a gold dot, or another checker to pick that one up instead.'
                     : `Tap or drag a cream checker. ${toPlay()}`,
               done: 'Undo if you want to change it, or pass the dice.',
             }[g.phase]),

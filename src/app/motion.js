@@ -99,7 +99,8 @@ const motion = (() => {
     const boxes = list.map((el) => el.getBoundingClientRect())
     const stock = old.stock || root.querySelector('.felt .stock')?.getBoundingClientRect()
     let fresh = 0,
-      moved = 0
+      moved = 0,
+      land = 1
     list.forEach((el, i) => {
       if (el.classList.contains('back')) return
       const box = boxes[i],
@@ -110,7 +111,10 @@ const motion = (() => {
           far = Math.hypot(dx, dy)
         if (far < 2) return
         moved++
-        const size = from.width / box.width
+        const size = from.width / box.width,
+          duration = Math.min(300, 150 + far * 0.3)
+        // It arrives well before the slide has fully eased out.
+        land = Math.min(land, (duration * 0.55) / 1000)
         play(
           el,
           [
@@ -120,7 +124,7 @@ const motion = (() => {
             },
             { transformOrigin: '0 0', transform: 'none' },
           ],
-          { duration: Math.min(300, 150 + far * 0.3) },
+          { duration },
         )
         return
       }
@@ -181,7 +185,7 @@ const motion = (() => {
         .finished.catch(() => {})
         .then(() => ghost.remove())
     }
-    return { fresh, moved, gone }
+    return { fresh, moved, gone, land }
   }
   function deal(root) {
     cards(root).forEach((el, i) =>
@@ -211,8 +215,9 @@ const motion = (() => {
     const felt = root.querySelector('[data-live] .felt')
     if (felt && !calm.matches) {
       if (same) {
-        const { fresh, moved, gone } = slide(root, old, felt)
-        if (moved || fresh || gone) window.tableCue?.(moved ? 'place' : 'slide')
+        const { fresh, moved, gone, land } = slide(root, old, felt)
+        if (moved || fresh || gone)
+          moved ? window.tableCue?.('place', land) : window.tableCue?.('slide')
       } else {
         deal(root)
         window.tableCue?.('deal')
@@ -396,6 +401,13 @@ const motion = (() => {
       performance.now() - painted > 300
     )
       document.querySelector('[data-live] .actions .primary')?.click()
+    // A tap beside the pieces puts down the one in hand. Cards picked from a hand stay picked.
+    if (
+      e.target.closest?.('[data-live~="holding"] .felt') &&
+      !e.target.closest('button') &&
+      !document.querySelector('[data-live] .hand .pick')
+    )
+      window.letGo?.()
   }
 
   // --- Hints: ring the cards, trace the move once or twice and say why in one line.
@@ -483,7 +495,11 @@ const motion = (() => {
   addEventListener('pointermove', onMove)
   addEventListener('pointerup', onUp)
   addEventListener('pointercancel', abandon)
-  addEventListener('keydown', (e) => e.key === 'Escape' && abandon())
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
+    if (drag?.active) abandon()
+    else window.letGo?.()
+  })
   addEventListener('blur', abandon)
   addEventListener('click', onClick, true)
   addEventListener('dragstart', (e) => e.target.closest?.('.card') && e.preventDefault())

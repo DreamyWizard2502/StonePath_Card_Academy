@@ -7,6 +7,7 @@ const types = {
   '.css': 'text/css',
   '.html': 'text/html',
   '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
 }
 const server = createServer(async (req, res) => {
   try {
