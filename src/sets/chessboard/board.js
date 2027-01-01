@@ -6,12 +6,26 @@ const kindOf = (v) => Math.floor(v / 100),
   squareName = (i) => 'abcdefgh'[colOf(i)] + (8 - rowOf(i)),
   squareAt = (name) => 'abcdefgh'.indexOf(name[0]) + 8 * (8 - name[1]),
   onBoard = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8
-function drawSquares(s, piece) {
+// The frame names every square, because the hints and the lessons do. Extra is html above and
+// below the board.
+function drawSquares(s, piece, [above, below] = ['', '']) {
+  const files = `<div class="files" aria-hidden="true">${[...'abcdefgh'].map((x) => `<b>${x}</b>`).join('')}</div>`,
+    ranks = `<div class="ranks" aria-hidden="true">${arr(8)
+      .map((n) => `<b>${8 - n}</b>`)
+      .join('')}</div>`
   return (
-    '<div class="duelboard chessboard">' +
+    '<div class="duelboard chessframe">' +
+    above +
+    files +
+    ranks +
+    '<div class="chessboard">' +
     s.b
       .map((v, i) => cell(i, v ? piece(v, i) : '', (rowOf(i) + colOf(i)) % 2 ? 'dark' : 'light'))
       .join('') +
+    '</div>' +
+    ranks +
+    files +
+    below +
     '</div>'
   )
 }
@@ -306,7 +320,7 @@ duels[401] = {
   ...chess,
   start: () => ({ ...chess.start(), hill: 1 }),
   goal: 'Checkmate, or walk your king safely onto one of the four glowing middle squares.',
-  draw: (s) => drawChess(s).replace('chessboard', 'chessboard hill'),
+  draw: (s) => drawChess(s).replace('"chessboard', '"chessboard hill'),
   read: (text) => ({ ...chess.read(text), hill: 1 }),
 }
 duels[402] = {
@@ -443,15 +457,28 @@ const checkers = {
   level: { ms: 140, depth: 4, slack: 5 },
   sight: 8,
   read: (text) => readSquares(text, { m: 1, K: 2, r: 3, k: 4 }),
-  draw: (s) =>
-    drawSquares(s, (v, i) =>
-      man(
-        i,
-        (checkSide(v) ? 'Red ' : 'White ') + (crowned(v) ? 'king ' : 'man ') + (v % 100),
-        checkSide(v) ? 'theirs' : 'mine',
-        crowned(v) ? '♛\uFE0E' : '',
-      ),
-    ),
+  title: (s) => (checkerMoves(s)[0]?.x ? 'You must jump' : 'Your turn'),
+  draw(s) {
+    // Jumping is not a choice, so show which pieces can do it.
+    const must = look.live && !s.t ? checkerMoves(s).flatMap((m) => (m.x ? [m.f] : [])) : [],
+      lost = [0, 1].map((w) => 12 - s.b.filter((v) => checkSide(v) === w).length),
+      shelf = (w, name) =>
+        `<div class="shelf12"><span>${name} <b>${lost[w]}</b></span>${`<i class="${w ? 'theirs' : 'mine'}"></i>`.repeat(lost[w])}</div>`
+    return drawSquares(
+      s,
+      (v, i) =>
+        man(
+          i,
+          (checkSide(v) ? 'Red ' : 'White ') + (crowned(v) ? 'king ' : 'man ') + (v % 100),
+          'checker ' +
+            (checkSide(v) ? 'theirs' : 'mine') +
+            (crowned(v) ? ' crowned' : '') +
+            (must.includes(i) ? ' must' : ''),
+          crowned(v) ? '♛\uFE0E' : '',
+        ),
+      look.live ? [shelf(0, 'Rival took'), shelf(1, 'You took')] : undefined,
+    )
+  },
   why(s, i) {
     if (checkSide(s.b[i]) !== 0) return 'Pick one of your own cream pieces first.'
     return checkerMoves(s)[0]?.x
@@ -490,6 +517,7 @@ duels[404] = {
 // --- Fox and Hounds. Kind 1 is a hound, 3 is the fox.
 duels[405] = {
   ...checkers,
+  title: () => 'Your turn',
   goal: 'Close in on the fox so it cannot move. Your hounds only go forward, so stay in line.',
   start: () => ({
     t: 1,
@@ -554,8 +582,8 @@ duels[405] = {
   draw: (s) =>
     drawSquares(s, (v, i) =>
       kindOf(v) === 3
-        ? man(i, 'The fox', 'theirs', '<span class="tag">Fox</span>')
-        : man(i, 'Hound ' + (v % 100), 'mine'),
+        ? man(i, 'The fox', 'checker theirs', '<span class="tag">Fox</span>')
+        : man(i, 'Hound ' + (v % 100), 'checker mine'),
     ),
   why: (s, i) =>
     kindOf(s.b[i]) === 3 ? 'That is the fox. You move the hounds.' : 'That hound is blocked.',

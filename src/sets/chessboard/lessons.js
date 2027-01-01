@@ -48,7 +48,7 @@ A good habit|Do not rush single pawns forward. Keep them in pairs, trade when yo
 `,
   403: `
 The goal|Take all of your rival's pieces, or leave them without a move. You are cream, at the bottom, and you start.|board 1r1r1r1r/r1r1r1r1/1r1r1r1r/8/8/m1m1m1m1/1m1m1m1m/m1m1m1m1
-Dark squares only|Every piece stays on the dark squares for the whole game. The light ones are never used.|board 8/8/8/8/8/2m5/8/8
+Dark squares only|Every piece stays on the dark squares for the whole game. The light ones are never used. The letters and numbers on the frame name each square: this piece stands on c3.|board 8/8/8/8/8/2m5/8/8
 Moving|A normal piece is called a man. It moves one step diagonally forward, left or right.|board 8/8/8/8/8/2m5/8/8 *b4 *d4
 Jumping|If an enemy piece is next to yours and the square behind it is empty, jump over it. The jumped piece comes off.|board 8/8/8/8/3r4/2m5/8/8 *e5
 Try a jump|One of these can be jumped and the other has a friend behind it. Tap the square you land on.|board 8/8/8/6r1/3r1r2/4m3/8/8 !c5|You jump over the piece on the left. The one on the right is protected from behind.
@@ -131,7 +131,7 @@ Object.assign(quizzes, {
 Object.assign(sets.chessboard, {
   basics: `
 Meet the board|The board has 64 squares, eight by eight, light and dark in turn. Set it up so that each player has a light square in the lower right corner.|board #400 8/8/8/8/8/8/8/8 *h1
-Rows and columns|The columns have letters, a to h from the left. The rows have numbers, 1 to 8 from the bottom. So every square has a name.|board #400 8/8/8/8/8/8/8/8 *a1 *h8
+Rows and columns|The columns have letters, a to h from the left. The rows have numbers, 1 to 8 from the bottom. They are written along the frame, so every square has a name.|board #400 8/8/8/8/8/8/8/8 *a1 *h8
 Try naming one|Find e4. Go right to the fifth column, e, then up to the fourth row.|board #400 8/8/8/8/8/8/8/8 !e4|Column first, then row. You will see names like this in books and hints.
 Checkers|A checkers set has 24 flat round pieces, twelve of each color. They stand and move only on the dark squares.|board #403 1r1r1r1r/r1r1r1r1/1r1r1r1r/8/8/m1m1m1m1/1m1m1m1m/m1m1m1m1
 Chess pieces|A chess set has 32 pieces. Each side has eight pawns in front and eight bigger pieces behind them.|board #400 ${chessStart}
