@@ -114,6 +114,8 @@ function fresh(old) {
   msg = ''
   render()
 }
+// The table has the color of the game's cover in the library (palettes in core.js).
+const mat = () => `style="--mat:${['#985a32,#572e25', '#934b57,#542232', '#437082,#184758'][k]}"`
 function note(t, body) {
   return '<div class=note><div class=tiny>' + t + '</div>' + body + '</div>'
 }
@@ -134,9 +136,11 @@ function card(x, fn = '', cl = '', dis = false) {
     ranks[rank(x)] +
     '<br>' +
     suits[suit(x)] +
-    '</span><i>' +
-    suits[suit(x)] +
-    '</i></' +
+    '</span><i style="--r:' +
+    rank(x) +
+    ';--s:' +
+    suit(x) +
+    '"></i></' +
     tag +
     '>'
   )
@@ -334,7 +338,9 @@ function showLesson() {
     l = list[n],
     last = n === list.length - 1
   let stage =
-    '<div class="felt quiz"><div class=caption>' +
+    '<div class="felt quiz" ' +
+    mat() +
+    '><div class=caption>' +
     l[2] +
     '</div>' +
     (l[4].length
@@ -708,7 +714,9 @@ function render() {
     '</b></span></div>'
   let stage =
     stats +
-    '<div class=felt>' +
+    '<div class=felt ' +
+    mat() +
+    '>' +
     (showDummy && !over
       ? '<div class=caption>' +
         seat[top] +

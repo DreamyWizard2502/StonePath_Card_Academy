@@ -152,8 +152,8 @@
   function cue(type, delay = 0) {
     const asked = now(),
       mine = asked - touched < (type === 'win' || type === 'success' ? 4000 : 400)
-    // Thrown dice are felt when they hit. delay then lists [seconds, force].
-    if (mine) touch(type, type === 'throw' && beats(delay))
+    // Sown stones are felt as they land. delay then lists [seconds, force].
+    if (mine) touch(type, type === 'drops' && beats(delay))
     if (!enabled || !effects) return
     effects.then((play) => {
       // A sound that arrives late is worse than none.

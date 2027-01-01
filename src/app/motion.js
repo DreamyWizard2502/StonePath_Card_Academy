@@ -14,12 +14,9 @@ const motion = (() => {
 
   // --- Patch: reuse the nodes already on screen. Cards are matched by face.
   function attributes(a, b) {
-    const printed = a.classList.contains('printed')
     for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name)
-    for (const { name, value } of b.attributes) {
-      const next = name === 'class' && printed ? value + ' printed' : value
-      if (a.getAttribute(name) !== next) a.setAttribute(name, next)
-    }
+    for (const { name, value } of b.attributes)
+      if (a.getAttribute(name) !== value) a.setAttribute(name, value)
   }
   const alike = (a, b) =>
     a.nodeName === b.nodeName &&
@@ -200,7 +197,6 @@ const motion = (() => {
     )
   }
   function paint(root, html, key) {
-    window.throwDice?.stop()
     window.sow?.stop()
     unhint()
     release()
@@ -218,7 +214,6 @@ const motion = (() => {
     } else root.replaceChildren(template.content)
     current = key
     painted = performance.now()
-    window.printCards?.(root)
     const felt = root.querySelector('[data-live] .felt')
     if (felt && !calm.matches) {
       if (way) time = window.sow.run(root, stones, way)
@@ -514,16 +509,15 @@ const motion = (() => {
   addEventListener('blur', abandon)
   addEventListener('click', onClick, true)
   addEventListener('dragstart', (e) => e.target.closest?.('.card') && e.preventDefault())
-  // Whatever was just thrown tumbles into place. Returns how long that takes in milliseconds.
-  // Dice are cubes (throw.js). Coins and tops spin, each a little later than the last.
+  // Coins and tops spin into place, each a little later than the last. Dice just lie there with
+  // their number. Returns how long it takes in milliseconds.
   function tumble() {
     const thrown = [...document.querySelectorAll('[data-live] .die.fresh')],
-      dice = thrown.filter((el) => el.dataset.n)
+      spun = thrown.filter((el) => !el.dataset.n)
     if (!thrown.length) return 0
-    if (dice.length && window.throwDice && !calm.matches) return window.throwDice(dice)
     window.tableCue?.('roll')
-    if (calm.matches) return 0
-    document.querySelectorAll('[data-live] .die.fresh').forEach((el, i) =>
+    if (calm.matches || !spun.length) return 0
+    spun.forEach((el, i) =>
       el.animate(
         [
           {

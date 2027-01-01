@@ -235,7 +235,7 @@ nav button {
 }
 .felt {
   position: relative;
-  background: radial-gradient(ellipse, #266556, #123e37);
+  background: radial-gradient(ellipse, var(--mat, #266556, #123e37));
   border: 6px solid #805330;
   box-shadow:
     inset 0 0 0 2px #d0a76a,
@@ -333,18 +333,6 @@ nav button {
 .card.red,
 .red {
   color: #af3338;
-}
-.card span {
-  position: absolute;
-  left: 5px;
-  top: 6px;
-  text-align: center;
-}
-.card i {
-  position: absolute;
-  right: 6px;
-  bottom: 4px;
-  font: 30px Georgia;
 }
 .card.picked {
   transform: translateY(-14px);
@@ -572,12 +560,6 @@ select {
 .quiz .card {
   width: clamp(60px, 8.5vw, 95px);
 }
-.quiz .card i {
-  font-size: 42px;
-}
-.quiz .card span {
-  font-size: 22px;
-}
 @media (max-width: 1000px) {
   .tile {
     padding: 24px;
@@ -655,12 +637,6 @@ select {
   .hand .card {
     width: min(11.8vw, 67px);
     margin-left: max(-5.85vw, -31px);
-  }
-  .card span {
-    left: 3px;
-  }
-  .card i {
-    font-size: 22px;
   }
   .card {
     font-size: 16px;
@@ -761,17 +737,8 @@ select {
   .hand .card {
     margin-left: -5.85vw;
   }
-  .card span {
-    left: 2px;
-  }
   .quiz .hand .card {
     width: 54px;
-  }
-  .quiz .card span {
-    font-size: 16px;
-  }
-  .quiz .card i {
-    font-size: 28px;
   }
   .intro .orn {
     font-size: 10px;
@@ -809,9 +776,6 @@ select {
   );
 }
 @media (max-width: 520px) {
-  .game .card span {
-    font-size: 13px;
-  }
   .hand .card {
     margin-left: -5.92vw;
   }

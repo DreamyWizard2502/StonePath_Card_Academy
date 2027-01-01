@@ -147,3 +147,130 @@
 .cross28 {
   min-height: 0;
 }
+/* Trains and the chicken foot. An open place shows the number it needs. */
+.rails {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(6px, 1.2vw, 14px);
+  --s: clamp(16px, 2vw, 25px);
+}
+.hub {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  color: #e2eddc;
+  font-size: 11px;
+}
+.felt .hub .bone {
+  --s: clamp(26px, 3.2vw, 40px);
+  box-shadow: 0 0 0 2px #d9bd84;
+}
+.tracks {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--s) * 2 + 8px);
+  padding: 3px 6px;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(90deg, #0b2b2255 0 3px, #0000 3px 15px) center / 100% 58% no-repeat,
+    #0d3a2f80;
+  box-shadow: inset 0 0 0 1px #d9bd8433;
+}
+.track.public {
+  box-shadow: inset 0 0 0 2px #7fd0a8;
+}
+.track.need,
+.track.busy {
+  box-shadow: inset 0 0 0 2px #ffcf62;
+}
+.who {
+  width: clamp(56px, 7.5vw, 92px);
+  flex: none;
+  font: 600 clamp(11px, 1.1vw, 14px) / 1.2 Arial;
+  color: #fff2d2;
+}
+.who small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 10px;
+  color: #cfe0d4;
+}
+.track.need .who small {
+  color: #ffd982;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.strip i {
+  font: 600 11px Arial;
+  color: #cfe0d4;
+  margin-right: 2px;
+}
+.felt .strip .bone {
+  --s: inherit;
+  flex: none;
+}
+.strip .end {
+  position: relative;
+  flex: none;
+  width: calc(var(--s) * 2);
+  height: var(--s);
+  min-height: 0;
+}
+.rails .end,
+.foot28 .end {
+  display: grid;
+  place-items: center;
+  outline: 1px dashed #ffe2a34d;
+  outline-offset: -1px;
+  color: #ffe9bf99;
+  font: 600 clamp(11px, 1.1vw, 15px) Arial;
+}
+.felt .foot28 .end.toe {
+  outline: 2px dashed #ffcf62b0;
+}
+.felt :is(.rails, .foot28) .end:is(.open, .drop) {
+  color: #fff;
+  outline: 2px dashed #ffe2a3;
+}
+.foot28 {
+  min-height: 0;
+  margin-block: auto;
+}
+.foot28 svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #d9bd84;
+  stroke-width: 0.22;
+  stroke-linecap: round;
+}
+.scores.crew {
+  gap: clamp(24px, 6vw, 60px);
+}
+.scores.crew b {
+  font-size: 24px;
+}
+.scores.crew small {
+  font-size: 11px;
+}
+.scores.crew .busy {
+  color: #ffd982;
+}
+.felt.lesson .rails {
+  width: 100%;
+}

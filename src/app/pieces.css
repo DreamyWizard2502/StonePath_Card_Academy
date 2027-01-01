@@ -164,6 +164,30 @@
     14% 90%,
     86% 90%;
 }
+.pips.p7,
+.pips.p8,
+.pips.p9 {
+  background-size: 22% 22%;
+  background-image:
+    var(--o), var(--o), var(--o), var(--o), var(--o), var(--o), var(--o), var(--o), var(--o);
+  background-position:
+    10% 10%,
+    90% 10%,
+    10% 50%,
+    90% 50%,
+    10% 90%,
+    90% 90%,
+    50% 50%,
+    50% 10%,
+    50% 90%;
+}
+.pips.p7 {
+  background-image: var(--o), var(--o), var(--o), var(--o), var(--o), var(--o), var(--o);
+}
+.pips.p8 {
+  background-image:
+    var(--o), var(--o), var(--o), var(--o), var(--o), var(--o), none, var(--o), var(--o);
+}
 .felt .die {
   width: clamp(44px, 5.4vw, 68px);
   aspect-ratio: 1;
@@ -180,67 +204,6 @@
   box-shadow:
     inset 0 -3px 5px #b49a6a55,
     0 4px 7px #04160f70;
-}
-/* Dice in the air (throw.js). Each is a cube with a slightly smaller one inside, which fills the
-   gaps between the rounded faces. */
-.throw {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  overflow: hidden;
-  pointer-events: none;
-}
-[data-live] :is(.tally, .aside p) {
-  transition: opacity 0.15s;
-}
-.rolling :is(.tally, .aside p) {
-  opacity: 0;
-}
-.cube {
-  position: absolute;
-  width: var(--s);
-  height: var(--s);
-  transform-style: preserve-3d;
-}
-.cube .solid {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-.felt .cube .die,
-.cube .core {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  backface-visibility: hidden;
-}
-.felt .cube .die {
-  box-shadow: inset 0 0 5px #b49a6a66;
-  border-radius: 17%;
-}
-.cube .core {
-  inset: 3%;
-  width: auto;
-  border-radius: 12%;
-  background: #e2d3b2;
-}
-.cube .core.theirs {
-  background: #6a2224;
-}
-.cube u {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: #160a04;
-  opacity: 0;
-}
-.cube .shade {
-  position: absolute;
-  inset: 4%;
-  border-radius: 30%;
-  background: #02100a;
-  filter: blur(5px);
 }
 .die .pips {
   position: absolute;

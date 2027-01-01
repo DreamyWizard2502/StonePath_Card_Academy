@@ -78,7 +78,15 @@ function card(x, fn = '', cl = '', disabled = false) {
       ? '·'
       : back
         ? ''
-        : '<span>' + ranks[x % 13] + '<br>' + suits[S(x)] + '</span><i>' + suits[S(x)] + '</i>') +
+        : '<span>' +
+          ranks[x % 13] +
+          '<br>' +
+          suits[S(x)] +
+          '</span><i style="--r:' +
+          ((x + 12) % 13) +
+          ';--s:' +
+          S(x) +
+          '"></i>') +
     '</' +
     b +
     '>'

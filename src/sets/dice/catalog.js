@@ -2,11 +2,12 @@
 addSet('dice', {
   name: 'Dice',
   first: 200,
-  categories: ['Push your luck', 'Combinations', 'Bluffing'],
+  categories: ['Push your luck', 'Combinations', 'Bluffing', 'Pure luck'],
   featured: [200, 'Keep rolling or keep your points? One die, one hard question.'],
-  shared: ['app/pieces.css', 'app/throw', 'style.css', 'die'],
-  scripts: () => ['luck', 'combos', 'dice'],
+  shared: ['app/pieces.css', 'style.css', 'die'],
+  scripts: () => ['luck', 'combos', 'rounds', 'dice'],
   engine: () => dice,
+  felt: 'tray',
   games: [
     {
       name: 'Pig',
@@ -50,8 +51,38 @@ addSet('dice', {
       players: '3 players',
       about: 'Bid high, bluff, and call the liars.',
     },
+    { name: 'Poker Dice', category: 1, players: '2 players', about: 'Best hand in three rolls.' },
+    {
+      name: 'Generala',
+      category: 1,
+      players: '2 players',
+      about: 'Ten boxes, South American style.',
+    },
+    { name: 'Bunco', category: 3, players: '2 players', about: 'Six rounds, one number each.' },
+    { name: 'Threes', category: 0, players: '2 players', about: 'Threes are free. Lowest wins.' },
+    { name: 'Cee-lo', category: 3, players: '2 players', about: 'Hope for 4-5-6.' },
+    {
+      name: 'Going to Boston',
+      category: 3,
+      players: '2 players',
+      about: 'Keep the highest, three times.',
+    },
+    {
+      name: 'Mexico',
+      category: 0,
+      players: '3 players',
+      about: 'Never be the lowest. 21 is best.',
+    },
   ],
   art(i, large) {
+    // A row of dice, or of poker dice, each leaning its own way.
+    const fan = (list) =>
+      [...list].map((n, k) => [
+        +n || n,
+        (k - (list.length - 1) / 2) * (list.length > 3 ? 74 : 118),
+        k % 2 ? -36 : 22,
+        ((k * 17) % 31) - 14,
+      ])
     const throwOf = {
       200: [[1, 0, 0, -12, 1.9]],
       201: [
@@ -86,6 +117,16 @@ addSet('dice', {
         [2, -150, 52, -12, 0.9],
         [2, 150, 52, 16, 0.9],
       ],
+      207: fan('AAAKK'),
+      208: fan('55555'),
+      209: fan('111'),
+      210: fan('33331'),
+      211: fan('456'),
+      212: fan('642'),
+      213: [
+        [2, -62, 0, -14, 1.4],
+        [1, 84, 10, 14, 1.4],
+      ],
     }[i]
     const extra = {
       203:
@@ -106,7 +147,15 @@ addSet('dice', {
         (extra[i] || '') +
           throwOf
             .map(([n, x, y, turn, size = 1.1], k) =>
-              place3(x, y, turn, drawDie(n, i > 203 && k === 1), size),
+              place3(
+                x,
+                y,
+                turn,
+                n > 0
+                  ? drawDie(n, i > 203 && k === 1)
+                  : drawDie(0) + drawText(n, 74, n === 'K' ? '#a8322f' : '#122b35', 26),
+                size,
+              ),
             )
             .join(''),
         large ? 0.86 : 1,

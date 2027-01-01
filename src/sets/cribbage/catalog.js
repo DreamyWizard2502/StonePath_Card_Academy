@@ -15,6 +15,26 @@ addSet('cribbage', {
       players: '2 players',
       about: 'Count fifteens and race the pegs.',
     },
+    {
+      name: 'Five-Card Cribbage',
+      category: 0,
+      players: '2 players',
+      about: 'The old, quick original.',
+    },
+    {
+      name: 'Three-Player Cribbage',
+      category: 0,
+      players: '3 players',
+      about: 'Everyone for themselves.',
+    },
+    {
+      name: 'Partner Cribbage',
+      category: 0,
+      players: '4 players',
+      about: 'You and North share a peg.',
+    },
+    { name: 'Cribbage Solitaire', category: 0, players: 'Solo', about: 'Five deals to reach 61.' },
+    { name: 'Muggins', category: 0, players: '2 players', about: 'Miss points and lose them.' },
   ],
   art(i, large) {
     const holes = arr(20)
@@ -40,9 +60,13 @@ addSet('cribbage', {
         279,
         160,
         -5,
-        playing(-86, -62, -12, '5♥', 1) +
-          playing(6, -76, 2, 'J♣') +
-          playing(98, -60, 14, '5♠') +
+        '5♥J♣5♠7♦8♣9♥4♠5♦6♣3♦6♥6♠A♥7♣7♦2♣K♦3♥'
+          .match(/.{6}/g)
+          [i - 700].match(/../g)
+          .map((text, n) =>
+            playing(n * 92 - 86, n === 1 ? -76 : -61, n * 13 - 12, text, /[♥♦]/.test(text)),
+          )
+          .join('') +
           '<rect x="-222" y="28" width="450" height="84" rx="18" fill="#9c6236" stroke="#64391b" stroke-width="5"/>' +
           holes +
           '<circle cx="-68" cy="52" r="9" fill="#f2d48c"/><circle cx="26" cy="86" r="9" fill="#b23d38"/>',

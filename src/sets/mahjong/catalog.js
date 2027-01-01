@@ -5,8 +5,25 @@ addSet('mahjong', {
   categories: ['Matching', 'Four players'],
   featured: [1100, 'A mountain of tiles. Take it apart two at a time.'],
   shared: ['app/pieces.css', 'style.css', 'tiles'],
-  scripts: (i) => [i === 1102 ? 'mahjong' : 'pairs'],
-  engine: (i) => (i === 1102 ? mahjong : pairs),
+  // The five styles share a table (four.js), and each has a file that says what hands are worth.
+  scripts: (i) =>
+    i < 1102
+      ? ['pairs']
+      : i === 1102
+        ? ['mahjong']
+        : [
+            'mahjong',
+            'worth',
+            'four',
+            {
+              1103: 'hongkong',
+              1104: 'riichi',
+              1105: 'official',
+              1106: 'taiwan',
+              1107: 'american',
+            }[i],
+          ],
+  engine: (i) => (i < 1102 ? pairs : i === 1102 ? mahjong : i === 1107 ? american : fourPlayers),
   games: [
     {
       name: 'Mahjong Solitaire',
@@ -24,7 +41,37 @@ addSet('mahjong', {
       name: 'Mahjong',
       category: 1,
       players: '4 players',
-      about: 'The real game. Draw, discard, complete.',
+      about: 'A short, simple version to start with.',
+    },
+    {
+      name: 'Hong Kong Mahjong',
+      category: 1,
+      players: '4 players',
+      about: 'The classic. Build a hand worth three faan.',
+    },
+    {
+      name: 'Riichi Mahjong',
+      category: 1,
+      players: '4 players',
+      about: 'The Japanese game. Bet on a hidden hand.',
+    },
+    {
+      name: 'Chinese Official',
+      category: 1,
+      players: '4 players',
+      about: 'Eighty-one patterns. Collect eight points.',
+    },
+    {
+      name: 'Taiwanese Mahjong',
+      category: 1,
+      players: '4 players',
+      about: 'Sixteen tiles each, and every win counts.',
+    },
+    {
+      name: 'American Mahjong',
+      category: 1,
+      players: '4 players',
+      about: 'Jokers, passing and a card of hands.',
     },
   ],
   art(i, large) {
@@ -72,6 +119,36 @@ addSet('mahjong', {
         tile(0, -18, dots(4)) +
         tile(76, -14, red, 4) +
         tile(152, 0, red, 8),
+      1103:
+        tile(-120, 22, red, -5) +
+        tile(-42, 10, red) +
+        tile(36, 10, red) +
+        tile(118, 22, drawText('九', 44, '#b23a35', 15), 5) +
+        tile(0, -78, green, -3, 0.8),
+      1104:
+        tile(-116, 8, dots(3)) +
+        tile(-38, 8, dots(4)) +
+        tile(40, 8, '<circle r="25" fill="none" stroke="#b23a35" stroke-width="5"/>' + dots(5)) +
+        tile(132, 18, bars(1), 90) +
+        '<rect x="-96" y="-104" width="192" height="26" rx="8" fill="#fff7df" stroke="#d3bd8c" stroke-width="2"/><circle cy="-91" r="7" fill="#b23a35"/>',
+      1105:
+        tile(-152, 24, dots(1), -8) +
+        tile(-76, 2, bars(2), -4) +
+        tile(0, -6, dots(3)) +
+        tile(76, 2, bars(4), 4) +
+        tile(152, 24, dots(5), 8),
+      1106:
+        arr(5)
+          .map((k) => tile(-148 + k * 74, 44, [dots(2), bars(3), red, dots(6), green][k]))
+          .join('') +
+        arr(4)
+          .map((k) => tile(-111 + k * 74, -44, [bars(2), east, dots(4), bars(3)][k]))
+          .join(''),
+      1107:
+        tile(-120, 14, drawText('★', 50, '#d6473f', 17), -6) +
+        tile(-40, 0, dots(4)) +
+        tile(40, 0, dots(4)) +
+        tile(120, 14, drawText('★', 50, '#d6473f', 17), 6),
     }[i]
     return picture(place3(279, 168, 0, body, large ? 0.9 : 1.02), large)
   },

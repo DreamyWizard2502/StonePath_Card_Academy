@@ -64,3 +64,72 @@
   color: #ffeec6;
   font: bold 20px Georgia;
 }
+.peg.w2 {
+  fill: #6fb7e0;
+}
+.pegs > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 18px;
+}
+.pegs .of1 {
+  color: #ffb3a6;
+}
+.pegs .of2 {
+  color: #a9dbf5;
+}
+/* Three or four at the table: the others hold their cards small. */
+.others {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 6px;
+}
+.others .hand {
+  margin: 3px 0;
+  min-height: 52px;
+  gap: 0;
+}
+.others .card {
+  width: clamp(28px, 3.4vw, 44px);
+}
+.others .card + .card {
+  margin-left: -14px;
+}
+.others .busy .cap {
+  color: #ffd982;
+}
+.showrow .many {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+}
+.many .counted .card {
+  width: clamp(27px, 3.2vw, 46px);
+}
+.many .counted .hand {
+  gap: 2px;
+}
+.counted.big .card {
+  width: clamp(48px, 6vw, 84px);
+}
+.stepper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  color: #ffeec6;
+}
+.stepper b {
+  min-width: 56px;
+  text-align: center;
+  font: 36px Georgia;
+}
+.felt .stepper .step {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 24px;
+  background: #fff8e6;
+  color: #173c33;
+}

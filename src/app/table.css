@@ -97,50 +97,48 @@
   pointer-events: none;
   z-index: -1;
 }
-.card:not(.pick, .picked, :hover) {
-  box-shadow:
-    0 1px 0 #c4b497,
-    0 2px 1px #eee4cb,
-    0 5px 8px #06190f55;
-}
-.card.back {
-  background:
-    repeating-linear-gradient(45deg, transparent 0 5px, #e6c98759 5px 6px),
-    repeating-linear-gradient(-45deg, #152d4b 0 5px, #415067 5px 6px);
-}
-.card.back:after {
-  background: radial-gradient(circle, #102943 29%, #e2bd78 30%, transparent 33%);
-}
-.card.printed {
+/* Playing cards. The paper and the top left corner are drawn here. Pips, court figures, the other
+   corner and the back come from one picture (scripts/cards.mjs): fourteen columns, four rows. */
+.card:where(:not(.mj, .bone, .man, .ink)) {
   container-type: inline-size;
+  background: #fffefa;
+  border: none;
+  border-radius: 7% / 4.95%;
+  box-shadow:
+    0 0 0 0.5px #3b2f1e73,
+    0 1px 1.5px #0006,
+    0 2px 5px #0003;
 }
-.card.printed span {
-  font-size: 24cqw;
-  top: 4%;
-  left: 4%;
-  line-height: 0.91;
-}
-.card.printed i {
+.card:where(:not(.mj, .bone, .man, .ink)) > span {
   position: absolute;
-  inset: 17% 17% 17% 43%;
-  font: 26cqw/1 Georgia;
+  z-index: 1;
+  top: 3.2%;
+  left: 10.8cqw;
+  translate: -50%;
+  font:
+    700 27cqw/0.8 'Times New Roman',
+    Times,
+    serif;
+  letter-spacing: -0.12em;
+  text-indent: -0.12em;
+  text-align: center;
+  white-space: nowrap;
+}
+.card:where(:not(.mj, .bone, .man, .ink)) > i,
+.card.back:where(:not(.mj, .bone, .man, .ink))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
+  background: url(cards.webp) calc(var(--r, 13) * 100% / 13) calc(var(--s, 0) * 100% / 3) / 1400%
+    400%;
 }
-.card.printed i b {
-  position: absolute;
-  translate: -50% -50%;
-  font-weight: 400;
-}
-.card.printed i.seal {
-  display: grid;
-  place-items: center;
-  inset: 31% 9% 9% 20%;
-  border: 1px solid #c1984c;
-  border-radius: 50%;
-  font-size: 56cqw;
-  background: radial-gradient(#fffef8, #b793471f);
-  outline: 1px dotted #bd944d;
-  outline-offset: -4px;
+/* Overlapping columns show only the top of a card, so rank and suit stand side by side. */
+.pile .card > span {
+  left: 4cqw;
+  translate: none;
+  text-indent: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   .tile {

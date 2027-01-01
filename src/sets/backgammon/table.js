@@ -1,31 +1,70 @@
 // The board and the rules of movement. Each side counts its own way home: 24 is the far end,
-// 1 the last point, 0 is off the board and 25 is the bar. Point p for one side is 25 - p for
-// the other. A position is s.p[side], a list with the place of every checker that side owns.
+// 1 the last point, 0 is off the board, 25 is the bar and 26 waits beside the board. facing(p) is
+// what the other side calls point p. A position is s.p[side], a list with the place of every
+// checker that side owns.
 const setups = {
   300: { 24: 2, 13: 5, 8: 3, 6: 5 },
   301: { 24: 1, 23: 1, 22: 1 },
   302: { 24: 2, 23: 2, 13: 4, 8: 3, 6: 4 },
   303: { 24: 15 },
+  304: { 24: 15 },
+  305: { 24: 15 },
+  306: { 26: 15 },
+  307: { 24: 15 },
 }
 const pinning = () => id === 303
+// In Fevga, Narde and Gul Bara both sides walk the same way round, half a lap apart, and a
+// single checker already holds its point. In Acey-Deucey everybody starts beside the board.
+const sameWay = () => [304, 305, 307].includes(id),
+  waiting = () => id === 306
+const facing = (p) => (sameWay() && p > 0 && p < 25 ? (p > 12 ? p - 12 : p + 12) : 25 - p)
 const startMen = () => Object.entries(setups[id]).flatMap(([p, n]) => Array(n).fill(Number(p)))
 const countAt = (men, p) => men.reduce((n, x) => n + (x === p), 0)
 // s.pin maps a point (in side 0's numbers) to the side that is stuck there.
-const pinnedAt = (s, w, p) => s.pin?.[w ? 25 - p : p] === w
+const pinnedAt = (s, w, p) => s.pin?.[w ? facing(p) : p] === w
 function canLand(s, w, to) {
   // A checker pinned here belongs to the point's owner: always open to them, closed to its own side.
-  if (pinnedAt(s, 1 - w, 25 - to)) return true
-  return countAt(s.p[1 - w], 25 - to) < 2 && !pinnedAt(s, w, to)
+  if (pinnedAt(s, 1 - w, facing(to))) return true
+  return countAt(s.p[1 - w], facing(to)) < (sameWay() ? 1 : 2) && !pinnedAt(s, w, to)
+}
+// The limits of the games without hitting, on top of landing only where the rival is not.
+function flowRules(s, w, from, to) {
+  const men = s.p[w]
+  if (id === 304) {
+    // One runner goes first. Nobody follows until it has passed the rival's starting point.
+    if (Math.min(...men) > 11 && from === 24 && men.some((p) => p < 24)) return false
+    // Your own first quarter may not be filled completely.
+    if (to > 18) {
+      const after = [...men]
+      after[after.indexOf(from)] = to
+      if (arr(6).every((i) => after.includes(19 + i))) return false
+    }
+  }
+  if (id === 305) {
+    // Only one checker a turn leaves the head.
+    if (from === 24 && !s.head) return false
+    // Six in a row are only allowed once a rival checker is past them.
+    const after = [...men]
+    after[after.indexOf(from)] = to
+    const mine = arr(25).map((q) => q > 0 && after.includes(facing(q))),
+      front = Math.min(...s.p[1 - w])
+    for (let q = 1, run = 0; q < 25; q++) {
+      run = mine[q] ? run + 1 : 0
+      if (run > 5 && front > q - 5) return false
+    }
+  }
+  return true
 }
 function dieMoves(s, w, die) {
   const men = s.p[w],
     far = Math.max(...men),
     list = []
-  for (const from of far === 25 ? [25] : [...new Set(men)]) {
+  for (const from of men.includes(25) ? [25] : [...new Set(men)]) {
     if (!from || pinnedAt(s, w, from)) continue
-    const to = from - die
+    const to = Math.min(from, 25) - die
     if (to > 0) {
-      if (canLand(s, w, to)) list.push({ from, to, die })
+      if (canLand(s, w, to) && (!sameWay() || flowRules(s, w, from, to)))
+        list.push({ from, to, die })
     } else if (far < 7 && (to === 0 || from === far)) list.push({ from, to: 0, die })
   }
   return list
@@ -33,17 +72,17 @@ function dieMoves(s, w, die) {
 function shift(s, w, { from, to }) {
   const p = [[...s.p[0]], [...s.p[1]]],
     pin = { ...s.pin },
-    here = (x) => (w ? 25 - x : x)
+    here = (x) => (w ? facing(x) : x)
   p[w][p[w].indexOf(from)] = to
   if (pinning()) {
     // Leaving a pinned checker alone sets it free.
     if (!p[w].includes(from) && pin[here(from)] === 1 - w) delete pin[here(from)]
-    if (to && p[1 - w].includes(25 - to)) pin[here(to)] = 1 - w
-  } else if (to) {
+    if (to && p[1 - w].includes(facing(to))) pin[here(to)] = 1 - w
+  } else if (to && !sameWay()) {
     const hit = p[1 - w].indexOf(25 - to)
     if (hit >= 0) p[1 - w][hit] = 25
   }
-  return { p, pin }
+  return { p, pin, head: s.head - (from === 24) }
 }
 // The most dice that can be used from here.
 function reach(s, w, dice) {
@@ -71,7 +110,7 @@ function legal(s, w, dice) {
   const high = Math.max(...list.map((m) => m.die))
   return most === 1 && dice.length === 2 ? list.filter((m) => m.die === high) : list
 }
-const pipCount = (men) => sum(men)
+const pipCount = (men) => sum(men.map((p) => Math.min(p, 25)))
 
 // Draw a position. opts: tap (point → handler), live (checkers can be picked up), pick (point),
 // glow (points) and dice (html for the middle).
@@ -98,13 +137,18 @@ function drawTable(s, opts = {}) {
     }${n > 5 ? `<small>${n}</small>` : ''}</div>`
   }
   const point = (p) => {
-    let men = [...stack(0, p), ...stack(1, 25 - p)]
+    let men = [...stack(0, p), ...stack(1, facing(p))]
     // A pinned checker lies underneath, at the edge of the board.
     if (s.pin?.[p] != null) men = men.sort((a, b) => (b.w === s.pin[p]) - (a.w === s.pin[p]))
     return spot(p, (p > 12 ? 'upper' : 'lower') + (p % 2 ? ' odd' : ' even'), men, 'Point ' + p)
   }
   // The frame carries the numbers the coach uses, and says whose corner is whose.
-  const enter = s.p[0].includes(25)
+  const enter = s.p[0].includes(25),
+    gate = s.p[0].includes(26) && !enter ? 26 : 25,
+    [far, mid, near] =
+      sameWay() && !opts.basics
+        ? ['Rival’s home', '← You start here', 'Rival starts here']
+        : ['← Your way', waiting() && gate > 25 ? 'You come in here' : 'Rival’s home', 'Your way →']
   const quarter = (row, col, from, step, label, kind = '') => {
     const list = arr(6).map((n) => from + n * step)
     return (
@@ -121,19 +165,19 @@ function drawTable(s, opts = {}) {
     '<div class="bgboard">' +
     '<i class="bgfield" style="grid-area:2/1/5/2"></i><i class="bgbar" style="grid-area:2/2/5/3"></i>' +
     '<i class="bgfield" style="grid-area:2/3/5/4"></i><i class="bgtray" style="grid-area:2/4/5/5"></i>' +
-    quarter(2, 1, 13, 1, '← Your way') +
-    quarter(2, 3, 19, 1, enter ? 'You come in here' : 'Rival’s home', enter ? 'enter' : '') +
-    tag(1, 2, 'Bar') +
+    quarter(2, 1, 13, 1, far) +
+    quarter(2, 3, 19, 1, enter ? 'You come in here' : mid, enter ? 'enter' : '') +
+    tag(1, 2, waiting() ? 'Start' : 'Bar') +
     tag(1, 4, 'Off') +
     // Checkers on the bar wait next to the middle, clear of the points beside it.
-    spot(-25, 'jail lower', stack(1, 25), 'Bar', at(2, 2)) +
+    spot(-25, 'jail lower', [...stack(1, 25), ...stack(1, 26)], 'Bar', at(2, 2)) +
     spot(-1, 'off upper', stack(1, 0), 'Rival off', at(2, 4)) +
     `<div class="middle">${opts.dice || ''}</div>` +
-    quarter(4, 1, 12, -1, 'Your way →') +
+    quarter(4, 1, 12, -1, near) +
     quarter(4, 3, 6, -1, 'Your home', 'home') +
-    tag(5, 2, 'Bar') +
+    tag(5, 2, waiting() ? 'Start' : 'Bar') +
     tag(5, 4, 'Off') +
-    spot(25, 'jail upper', stack(0, 25), 'Bar', at(4, 2)) +
+    spot(gate, 'jail upper', [...stack(0, 26), ...stack(0, 25)], 'Bar', at(4, 2)) +
     spot(0, 'off lower', stack(0, 0), 'Take it off', at(4, 4)) +
     '</div>'
   )
@@ -152,7 +196,7 @@ function bgDiagram(row, solved) {
   for (const word of row.split(' ')) {
     const [, kind, a, b] = /^([wbd*!])(\d+)(?:x(\d+))?$/.exec(word) || []
     if (kind === 'w') s.p[0].push(...Array(+b || 1).fill(+a))
-    else if (kind === 'b') s.p[1].push(...Array(+b || 1).fill(25 - a))
+    else if (kind === 'b') s.p[1].push(...Array(+b || 1).fill(a > 25 ? 26 : facing(+a)))
     else if (kind === 'd') dice.push(bgDie(+a))
     else if (kind === '*') glow.push(+a)
     else if (kind === '!') {
@@ -160,6 +204,11 @@ function bgDiagram(row, solved) {
       else glow.push(+a)
     } else throw Error('Unknown mark ' + word)
   }
-  for (const p of s.p[0]) if (p && p < 25 && s.p[1].includes(25 - p)) s.pin[p] = 1
-  return drawTable(s, { glow, tap, dice: dice.join('') })
+  for (const p of s.p[0]) if (p && p < 25 && s.p[1].includes(facing(p))) s.pin[p] = 1
+  return drawTable(s, {
+    glow,
+    tap,
+    dice: dice.join(''),
+    basics: course[stepNo].part === 'The basics',
+  })
 }

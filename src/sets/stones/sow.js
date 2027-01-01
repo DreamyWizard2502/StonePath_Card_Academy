@@ -134,7 +134,7 @@ const sow = (() => {
     }
     timers.push(setTimeout(stop, end + 30))
     window.tableCue?.(
-      'throw',
+      'drops',
       knocks.sort((a, b) => a[0] - b[0]),
     )
     return end

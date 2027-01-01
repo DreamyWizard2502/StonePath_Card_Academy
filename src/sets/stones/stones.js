@@ -270,7 +270,7 @@ duels[502] = {
             .map((k) =>
               cell(
                 r * 10 + k,
-                `<span class="card pebble big c${r}" aria-label="Row ${r + 1} stone ${k + 1}"></span>`,
+                `<span class="card man checker ${r % 2 ? 'theirs' : 'mine'}" aria-label="Row ${r + 1} stone ${k + 1}"></span>`,
               ),
             )
             .join('') +

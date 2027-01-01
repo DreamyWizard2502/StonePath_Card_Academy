@@ -50,7 +50,8 @@ const stamp = (html) =>
 const first = new Set(['index.html', 'icon.svg', 'app/first.js', 'app/first.css'])
 let initial = 0,
   all = 0,
-  sound = 0
+  sound = 0,
+  images = 0
 for (const name of [...files, 'app/first.js', 'app/first.css']) {
   if (joined.has(name)) continue
   const ext = extname(name).slice(1)
@@ -68,7 +69,7 @@ for (const name of [...files, 'app/first.js', 'app/first.css']) {
       charset: 'utf8',
       legalComments: 'none',
     })
-    bytes = Buffer.from(result.code)
+    bytes = Buffer.from(result.code.replace(/url\((\w+\.webp)\)/g, `url($1?v=${version})`))
   }
   await mkdir(dirname(join(out, name)), { recursive: true })
   await writeFile(join(out, name), bytes)
@@ -77,14 +78,20 @@ for (const name of [...files, 'app/first.js', 'app/first.css']) {
     sound += bytes.length
     continue
   }
+  // So do pictures, which load with the first table that shows them.
+  if (ext === 'webp') {
+    images += bytes.length
+    continue
+  }
   const size = gzipSync(bytes).length
   all += size
   if (first.has(name)) initial += size
 }
-console.log('Gzip bytes (individual files)', { initial, all, sound })
+console.log('Gzip bytes (individual files)', { initial, all, sound, images })
 await writeFile(join(out, 'version.txt'), version)
-const budget = { initial: 25000, all: 260000, sound: 150000 }
-if (initial > budget.initial || all > budget.all || sound > budget.sound)
+const budget = { initial: 25000, all: 290000, sound: 150000, images: 350000 },
+  used = { initial, all, sound, images }
+if (Object.keys(budget).some((k) => used[k] > budget[k]))
   throw new Error('Exceeded static asset budget')
 for (const name of files)
   if (extname(name) === '.html')
