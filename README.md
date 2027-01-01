@@ -73,6 +73,7 @@ The check runs formatting, rule tests, a production build and Chromium tests. Pr
 - [`tests/rules/`](tests/rules/) checks rules without a browser. [`tests/browser/`](tests/browser/) plays the finished build.
 - The first visit loads only the shelf. A game, its lesson and its styles load when somebody opens them.
 - The playing cards and the dice are pictures drawn by [`scripts/cards.mjs`](scripts/cards.mjs) and [`scripts/dice.py`](scripts/dice.py). Every table takes the color of its cover from `palettes` in [`core.js`](src/app/core.js).
+- The impossible mancala rival plays perfectly. [`scripts/mancala.cpp`](scripts/mancala.cpp) solves the game and writes an opening book, and [`perfect.js`](src/sets/stones/perfect.js) works out the rest in a background worker.
 - [Sounds and touch](docs/sounds.md) lists where the recordings come from and how phones are made to tick.
 - [Test notes](docs/testing.md) explain coverage, measurement and limitations.
 

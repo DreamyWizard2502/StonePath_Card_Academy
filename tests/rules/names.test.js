@@ -15,7 +15,8 @@ const names = (p) =>
         : []
 test('no two scripts declare the same global name', async () => {
   const files = readdirSync('src', { recursive: true }).filter(
-      (f) => f.endsWith('.js') && !f.includes('classics'),
+      // perfect.js runs in a worker, which shares nothing with the page.
+      (f) => f.endsWith('.js') && !f.includes('classics') && !f.endsWith('perfect.js'),
     ),
     owner = {},
     clashes = []

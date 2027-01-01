@@ -475,6 +475,35 @@ test('mancala drops one stone at a time and never clears the board for you', asy
   await expect(page.locator('.aside p')).toHaveText('You have 26 and your rival has 22.')
 })
 
+test('mancala has a normal and an impossible rival', async ({ page }) => {
+  await open(page, 500)
+  const choice = (name) => page.locator('.rivals').getByRole('button', { name })
+  await expect(choice('Normal')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.aside h2')).toHaveText('Your turn')
+  // The impossible rival starts. Its first move ends in its store, so it goes again.
+  await choice('Impossible').click()
+  await expect(choice('Impossible')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.aside h2')).toHaveText('Your turn', { timeout: 15000 })
+  expect(await page.evaluate(() => [g.hard, g.s.p[13].length > 0, undo.length])).toEqual([
+    true,
+    true,
+    0,
+  ])
+  // You may take the first turn instead, and its answer comes from the worker.
+  await page.getByRole('button', { name: 'Start yourself' }).click()
+  await expect(page.locator('.aside h2')).toHaveText('Your turn')
+  await page.evaluate(() => (window.think = () => null))
+  await page.locator('.mancala [data-cell="0"] .land').click()
+  await expect
+    .poll(() => page.evaluate(() => !g.auto && !g.s.t && g.s.p[13].length), { timeout: 20000 })
+    .toBeTruthy()
+  // A new game keeps the rival. Changing it in the middle of a game asks first.
+  await choice('Normal').click()
+  await page.locator('#modal').getByRole('button', { name: 'New game' }).click()
+  await expect(choice('Normal')).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => [g.hard, g.s.t])).toEqual([false, 0])
+})
+
 test('the picture on every card matches its corner', async ({ page }) => {
   await open(page, 0)
   const wrong = await page.evaluate(() => {

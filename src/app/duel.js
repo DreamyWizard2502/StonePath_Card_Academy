@@ -13,7 +13,8 @@
 //   read(text)   a position for a lesson diagram, and at(name) for its cells
 //   Optional: fast { moves, over, noisy } for searching, level, why(s, cell), repeat,
 //   root (use the short list of moves for the first step too), way(s, m) for sow.js,
-//   notice(s) { title, text, buttons } when the table needs explaining
+//   notice(s) { title, text, buttons } when the table needs explaining,
+//   rival { begin(), ponder(), move(), buttons() } for an opponent you can choose, see rival.js
 const duels = {}
 
 // --- Search: look ahead a little deeper each time until the clock runs out.
@@ -100,7 +101,10 @@ function duelCommit(m) {
     if (g.seen[key] > 2) end = { win: -1, why: 'The same position came up three times.' }
   }
   if (end) finish(end.win < 0 ? null : !end.win, end.why)
-  else if (g.s.t) g.auto = game.notice?.(g.s) ? 2600 : game.pace || 620
+  else if (g.s.t) {
+    g.auto = game.notice?.(g.s) ? 2600 : game.pace || 620
+    game.rival?.ponder()
+  }
 }
 function duel(mode, x, y) {
   const game = duels[id]
@@ -108,8 +112,12 @@ function duel(mode, x, y) {
     g.s = game.start()
     g.last = []
     g.auto = g.s.t ? 900 : 0
-  } else if (mode === 'step') duelCommit(think(g.s, game.level))
-  else if (mode === 'play') {
+    game.rival?.begin()
+  } else if (mode === 'step') {
+    const m = game.rival ? game.rival.move() : think(g.s, game.level)
+    if (m) duelCommit(m)
+    else g.auto = 150
+  } else if (mode === 'play') {
     const moves = game.moves(g.s),
       from = y == null ? g.sel[0] : x,
       to = y ?? x
@@ -133,7 +141,7 @@ function duel(mode, x, y) {
       game.draw(g.s),
       notice?.title || (g.auto ? 'Your rival is thinking' : game.title?.(g.s) || 'Your turn'),
       notice?.text || game.goal,
-      notice?.buttons || '',
+      notice?.buttons || game.rival?.buttons() || '',
       game.goal,
     ]
   }
