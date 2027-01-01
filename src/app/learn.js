@@ -88,7 +88,11 @@ function drawStep() {
   motion.paint(
     app,
     head(name, btn('Play now', 'enter(' + id + ')')) +
-      '<div class="stage" data-live="lesson over"><div class="felt lesson">' +
+      '<div class="stage" data-live="lesson over"><div class="felt lesson ' +
+      (setOf(id).felt || '') +
+      '" ' +
+      mat(id) +
+      '>' +
       (!last ? lessonTable(s[2], solved) : quiz[4] ? lessonTable(quiz[4]) : setOf(id).sample(id)) +
       '</div><div class="aside">' +
       dots +

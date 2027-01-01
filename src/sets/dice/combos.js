@@ -210,7 +210,7 @@ const yacht = {
             : 'Tap a gold number to fill that box.',
       mine && g.rolls
         ? action(
-            g.dice.length ? `Roll ${5 - g.sel.length} dice` : 'Roll',
+            g.dice.length ? rollLabel(5 - g.sel.length) : 'Roll',
             9,
             'primary',
             g.dice.length > 0 && g.sel.length === 5,

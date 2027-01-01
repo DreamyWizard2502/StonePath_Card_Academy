@@ -32,25 +32,25 @@ const clips = {
     [6.25, 0.55],
   ],
   stone: [
-    [6.86, 0.2],
-    [7.12, 0.2],
-    [7.38, 0.2],
-    [7.64, 0.2],
+    [6.86, 0.16],
+    [7.08, 0.16],
+    [7.3, 0.16],
+    [7.52, 0.16],
   ],
   coin: [
-    [7.9, 0.34],
-    [8.3, 0.3],
-    [8.66, 0.3],
+    [7.74, 0.34],
+    [8.14, 0.3],
+    [8.5, 0.3],
   ],
   pencil: [
-    [9.02, 0.24],
-    [9.32, 0.24],
-    [9.62, 0.24],
+    [8.86, 0.24],
+    [9.16, 0.24],
+    [9.46, 0.24],
   ],
-  no: [[9.92, 0.2]],
-  hint: [[10.18, 0.75]],
-  success: [[10.99, 0.9]],
-  win: [[11.95, 1.3]],
+  no: [[9.76, 0.2]],
+  hint: [[10.02, 0.75]],
+  success: [[10.83, 0.9]],
+  win: [[11.79, 1.3]],
 }
 // What each set is made of: [clip, speed, volume]. Sets that are not listed are cards.
 const wood = ['wood', 1, 1],
@@ -104,15 +104,9 @@ export async function createEffects(context) {
   }
   // kit is the set being played, delay the time a piece needs to land, volume lower for a rival.
   return (type, kit, delay = 0, volume = 1) => {
-    // Dice and sown stones: one knock for every time one lands, as hard as it hit.
-    if (type === 'throw') {
-      for (const [at, force] of delay)
-        hit(
-          kit === 'stones' ? 'stone' : 'wood',
-          volume * (0.12 + force * 0.8),
-          at,
-          kit === 'stones' ? 1 : 1.3,
-        )
+    // Sown stones: one knock for every stone that lands.
+    if (type === 'drops') {
+      for (const [at, force] of delay) hit('stone', volume * (0.12 + force * 0.8), at)
       return
     }
     // Several pieces landing together should sound like one event.

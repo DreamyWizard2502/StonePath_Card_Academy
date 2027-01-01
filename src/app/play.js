@@ -96,7 +96,9 @@ function paint() {
       live +
       '"><div class="felt ' +
       (solitaire ? 'sol' + (id === 16 ? ' wide' : '') : setOf(id).felt || '') +
-      '">' +
+      '" ' +
+      mat(id) +
+      '>' +
       stage +
       '</div><div class=aside><div class=eyebrow>' +
       setOf(id).categories[a.category] +
@@ -122,7 +124,7 @@ function paint() {
       '</div></div></div>',
     'game' + id + deals,
   )
-  // Let dice and stones come to rest before the rival goes on.
+  // Let coins and stones come to rest before the rival goes on.
   schedule(rolled ? motion.tumble() + 350 : time && time + g.auto * 0.7)
 }
 function showRules() {

@@ -2,6 +2,7 @@
   --mj: clamp(30px, 4.2vw, 50px);
   position: relative;
   display: grid;
+  grid-template: 100% / 100%;
   place-items: center;
   width: var(--mj);
   aspect-ratio: 0.78;

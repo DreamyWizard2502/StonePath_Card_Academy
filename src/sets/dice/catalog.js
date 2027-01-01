@@ -4,9 +4,10 @@ addSet('dice', {
   first: 200,
   categories: ['Push your luck', 'Combinations', 'Bluffing', 'Pure luck'],
   featured: [200, 'Keep rolling or keep your points? One die, one hard question.'],
-  shared: ['app/pieces.css', 'app/throw', 'style.css', 'die'],
+  shared: ['app/pieces.css', 'style.css', 'die'],
   scripts: () => ['luck', 'combos', 'rounds', 'dice'],
   engine: () => dice,
+  felt: 'tray',
   games: [
     {
       name: 'Pig',

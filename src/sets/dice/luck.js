@@ -9,6 +9,7 @@ const pig = {
   },
   throwOne() {
     g.die = roll()
+    g.by = g.turn
     g.rolled = true
     const name = g.turn ? 'Your rival' : 'You'
     if (g.die > 1) {
@@ -16,7 +17,12 @@ const pig = {
       g.log = `${name} rolled a ${words6[g.die]}.`
     } else {
       g.log = `${name} rolled a one and ${g.turn ? 'loses' : 'lose'} ${g.pot ? 'the ' + g.pot + ' points' : 'the turn'}.`
-      this.pass()
+      // Leave the one on the table until you have seen it.
+      if (g.turn) this.pass()
+      else {
+        g.pot = 0
+        g.bust = true
+      }
     }
   },
   hold() {
@@ -28,6 +34,7 @@ const pig = {
   },
   pass() {
     g.pot = 0
+    delete g.bust
     g.turn = 1 - g.turn
     g.auto = g.turn ? 1100 : 0
   },
@@ -38,7 +45,10 @@ const pig = {
     return mine + g.pot >= 100 || g.pot >= (theirs > 78 || mine > 78 ? 100 - mine : 20)
   },
   play(x) {
-    if (x === 1) this.throwOne()
+    if (x === 3) {
+      g.log = 'Your rival’s turn.'
+      this.pass()
+    } else if (x === 1) this.throwOne()
     else if (g.pot) this.hold()
   },
   step() {
@@ -52,16 +62,19 @@ const pig = {
         ['You', g.score[0]],
         ['Rival', g.score[1]],
       ]) +
-        diceRow(
-          g.die ? die(g.die, 'fresh huge' + (g.turn && g.auto ? ' theirs' : '')) : die(6, 'huge'),
-        ) +
+        diceRow(g.die ? die(g.die, 'fresh huge' + (g.by ? ' theirs' : '')) : die(6, 'huge')) +
         tally(`This turn <b>${g.pot}</b>`),
-      g.turn ? 'Your rival is rolling' : 'Roll or hold?',
+      g.bust ? 'You rolled a one' : g.turn ? 'Your rival is rolling' : 'Roll or hold?',
       (g.log || 'Every roll adds to your turn, but a one wipes it out.') + ' First to 100.',
-      g.turn ? '' : action('Roll', 1) + action('Hold ' + g.pot, 2, 'outline', !g.pot),
+      g.turn
+        ? ''
+        : g.bust
+          ? action('Pass the die', 3)
+          : action('Roll', 1) + action('Hold ' + g.pot, 2, 'outline', !g.pot),
     ]
   },
   hint() {
+    if (g.bust) return { text: 'A one ends your turn. Pass the die.', from: '3' }
     if (g.pot && this.enough(0))
       return {
         text:
@@ -224,8 +237,7 @@ const farkle = {
         : g.bust
           ? action('End turn', 12)
           : !g.dice.length
-            ? action(`Roll ${g.left} dice`, 10) +
-              (g.pot ? action('Bank ' + pot, 11, 'outline') : '')
+            ? action(rollLabel(g.left), 10) + (g.pot ? action('Bank ' + pot, 11, 'outline') : '')
             : action(`Roll ${left} more`, 10, 'primary', !gain) +
               action('Bank ' + pot, 11, 'outline', !gain),
     ]

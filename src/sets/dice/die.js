@@ -13,3 +13,4 @@ const scoreline = (list) =>
   list.map(([name, n]) => `<div>${name}<b>${n.toLocaleString('en-US')}</b></div>`).join('') +
   '</div>'
 const tally = (text) => '<div class="tally">' + text + '</div>'
+const rollLabel = (n) => `Roll ${n} ${n === 1 ? 'die' : 'dice'}`

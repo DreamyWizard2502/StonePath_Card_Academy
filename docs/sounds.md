@@ -7,12 +7,12 @@
 | Sound                     | Recording                                                                                                           |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Cards, dice, chips        | [Casino Audio](https://kenney.nl/assets/casino-audio) by Kenney                                                     |
-| Wood, glass, metal        | [Impact Sounds](https://kenney.nl/assets/impact-sounds) by Kenney                                                   |
+| Wood, pebbles, metal      | [Impact Sounds](https://kenney.nl/assets/impact-sounds) by Kenney                                                   |
 | Coins, a book set down    | [RPG Audio](https://kenney.nl/assets/rpg-audio) by Kenney                                                           |
 | Pencil                    | [OpenGameArt](https://opengameart.org), through the npm package `game-sound-effects`                                |
 | Hint, right answer, a win | Soft mallets on wooden bars, calculated in [`scripts/sounds.py`](../scripts/sounds.py). The only ones not recorded. |
 
-[`scripts/sounds.py`](../scripts/sounds.py) trims, balances and mixes them, and prints the clip table that [`src/app/audio.js`](../src/app/audio.js) needs. Thrown dice knock once for every time a corner meets the table, as loudly as it hit ([`src/app/throw.js`](../src/app/throw.js)). Buttons make no sound. A rival's pieces are quieter than yours.
+[`scripts/sounds.py`](../scripts/sounds.py) trims, balances and mixes them, and prints the clip table that [`src/app/audio.js`](../src/app/audio.js) needs. Buttons make no sound. A rival's pieces are quieter than yours.
 
 ## Touch
 

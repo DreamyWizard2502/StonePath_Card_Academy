@@ -113,9 +113,10 @@ clips = {
         )
     ],
     'dice': [clip(a, 0.55, 0.15, 7500) for a in ('dice-throw-1', 'dice-throw-3', 'die-throw-2', 'die-throw-3')],
+    # A pebble dropping into a wooden hollow: a dry click and a dull knock. Glass rings like a pan.
     'stone': [
-        mix(clip(f'impact-sounds/impactGlass_light_00{i}', 0.2, 0.09, 6000), body[i] * 0.8)
-        for i in range(4)
+        mix(clip(a, 0.07, 0.07, 3200), clip(f'impact-sounds/impactWood_medium_00{i}', 0.13, 0.06, 1500), body[i] * 0.7)
+        for i, a in enumerate(['chip-lay-1', 'die-throw-4', 'chip-lay-3', 'die-throw-1'])
     ],
     'coin': [
         clip('rpg-audio/handleCoins2', 0.34, 0.09, 6500),

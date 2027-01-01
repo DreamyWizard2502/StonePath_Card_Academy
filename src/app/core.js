@@ -144,6 +144,8 @@ const palettes = [
   '#985a32,#572e25',
   '#437082,#184758',
 ]
+// The table has the color of the game's cover.
+const mat = (i) => `style="--mat:${palettes[i % palettes.length]}"`
 // Keep repeated vectors out of the live page tree. One image per cover.
 const coverUrls = new Map()
 function cover(i) {

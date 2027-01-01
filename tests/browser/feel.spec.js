@@ -87,7 +87,7 @@ test('a lifted card stays solid under the pointer', async ({ page }) => {
   await page.mouse.move(box.x - 150, box.y - 90, { steps: 6 })
   const lifted = page.locator('.lifted')
   await expect(lifted).toHaveCount(1)
-  expect(await lifted.evaluate((c) => getComputedStyle(c).backgroundImage)).toContain('gradient')
+  expect(await lifted.evaluate((c) => getComputedStyle(c).backgroundColor)).toMatch(/^rgb\(/)
   await page.keyboard.press('Escape')
   await expect(lifted).toHaveCount(0)
   await page.mouse.up()
@@ -397,7 +397,7 @@ test('the recordings load and every set has a sound of its own', async ({ page }
   }
 })
 
-test('dice are thrown as cubes, a double shows two dice and every roll is counted', async ({
+test('dice lie still with their number, a double shows two dice and every roll is counted', async ({
   page,
 }) => {
   await open(page, 300)
@@ -412,9 +412,12 @@ test('dice are thrown as cubes, a double shows two dice and every roll is counte
     window.below = (n) => (next.length ? next.shift() : draw(n))
     act(-1)
   })
-  await expect(page.locator('.throw .cube')).toHaveCount(2)
-  await expect(page.locator('.throw')).toHaveCount(0, { timeout: 3000 })
   const dice = page.locator('.middle .die')
+  expect(
+    await dice.evaluateAll(
+      (all) => all.flatMap((el) => el.getAnimations({ subtree: true })).length,
+    ),
+  ).toBe(0)
   await expect(dice).toHaveCount(2)
   await expect(dice.first()).toBeVisible()
   await expect(page.locator('.middle small')).toHaveText(['×2', '×2'])
@@ -470,4 +473,79 @@ test('mancala drops one stone at a time and never clears the board for you', asy
   await page.getByRole('button', { name: 'Collect the rest' }).click()
   await expect(page.locator('.aside h2')).toHaveText('You win')
   await expect(page.locator('.aside p')).toHaveText('You have 26 and your rival has 22.')
+})
+
+test('the picture on every card matches its corner', async ({ page }) => {
+  await open(page, 0)
+  const wrong = await page.evaluate(() => {
+    const order = '2 3 4 5 6 7 8 9 10 J Q K A'.split(' ')
+    return arr(52).filter((x) => {
+      const box = document.createElement('div')
+      box.innerHTML = card(x)
+      const [rank, suit] = box.querySelector('span').innerHTML.split('<br>'),
+        look = box.querySelector('i').style
+      return (
+        order[look.getPropertyValue('--r')] !== rank ||
+        '♣♦♥♠'[look.getPropertyValue('--s')] !== suit ||
+        box.firstChild.getAttribute('aria-label') !== rank + suit
+      )
+    })
+  })
+  expect(wrong).toEqual([])
+  const art = await page
+    .locator('.felt .card i')
+    .first()
+    .evaluate((el) => {
+      const image = new Image()
+      image.src = getComputedStyle(el).backgroundImage.slice(5, -2)
+      return image.decode().then(() => image.naturalWidth / image.naturalHeight)
+    })
+  expect(art).toBeCloseTo((14 * 250) / (4 * 355), 1)
+})
+
+test('every table has the color of its cover', async ({ page }) => {
+  for (const id of [3, 200, 500, 502]) {
+    await open(page, id)
+    const [cover, table] = await page.evaluate((id) => {
+      const box = document.createElement('div')
+      box.innerHTML = tile(id)
+      document.body.append(box)
+      const colors = (el) =>
+        getComputedStyle(el)
+          .backgroundImage.match(/rgb\([^)]+\)/g)
+          .slice(-2)
+          .join()
+      const found = [colors(box.querySelector('.cover')), colors(document.querySelector('.felt'))]
+      box.remove()
+      return found
+    }, id)
+    expect(table, String(id)).toBe(cover)
+  }
+})
+
+test('pig leaves your one on the table until you pass the die', async ({ page }) => {
+  await open(page, 200)
+  await page.evaluate(() => {
+    clearTimeout(turn)
+    Object.assign(g, { turn: 0, pot: 12, auto: 0, score: [30, 20] })
+    paint()
+    window.below = () => 0
+    act(1)
+  })
+  const die = page.locator('.felt .die')
+  await expect(die).toHaveAttribute('data-n', '1')
+  await expect(die).not.toHaveClass(/theirs/)
+  await expect(page.locator('h2')).toHaveText('You rolled a one')
+  await page.waitForTimeout(1200)
+  await expect(die).toHaveAttribute('data-n', '1')
+  await page.getByRole('button', { name: 'Pass the die' }).click()
+  expect(await page.evaluate(() => [g.turn, g.pot, ...g.score])).toEqual([1, 0, 30, 20])
+})
+
+test('every mahjong tile shows its drawing', async ({ page }) => {
+  await open(page, 1101)
+  const sizes = await page
+    .locator('.felt .mj > i')
+    .evaluateAll((all) => all.map((el) => Math.min(el.offsetWidth, el.offsetHeight)))
+  expect(Math.min(...sizes)).toBeGreaterThan(10)
 })

@@ -172,7 +172,7 @@ const pokerDice = {
         : !mine
           ? ''
           : action(
-              live ? `Roll ${5 - g.sel.length} dice` : 'Roll',
+              live ? rollLabel(5 - g.sel.length) : 'Roll',
               9,
               'primary',
               live && g.sel.length === 5,
