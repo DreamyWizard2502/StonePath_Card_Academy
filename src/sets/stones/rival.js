@@ -49,7 +49,7 @@
         return think(g.s, { ms: 700, depth: 30 })
     },
     buttons: () =>
-      '<div class="rivals" role="group" aria-label="Your rival">' +
+      '<div class="either" role="group" aria-label="Your rival">' +
       ['Normal', 'Impossible']
         .map(
           (name, k) =>

@@ -356,7 +356,11 @@ const chance = (need, n) => {
 const liar = {
   init() {
     g.cups = [5, 5, 5]
-    this.shake(0)
+    if (!realDice.on()) return this.shake(0)
+    // Wait until you have real dice in hand.
+    g.dice = [[], [], []]
+    g.turn = 0
+    g.phase = 'wait'
   },
   shake(starter) {
     g.dice = g.cups.map((n) => sort(rollMany(n)))
@@ -417,6 +421,7 @@ const liar = {
     g.rolled = true
   },
   play(x) {
+    if (g.phase === 'wait') return this.shake(0)
     if (x === 3) {
       g.cups[g.loser]--
       if (!g.cups[0]) return finish(false, 'You ran out of dice.')
@@ -447,6 +452,19 @@ const liar = {
     else this.challenge(w)
   },
   view() {
+    if (g.phase === 'wait')
+      return [
+        scoreline(cupNames.map((name) => [name, 5])) +
+          diceRow(
+            arr(5)
+              .map(() => die(0))
+              .join(''),
+          ) +
+          tally('Ready?'),
+        'Five dice each',
+        'Roll your five under a cup or behind your hand. Ana and Ben roll theirs.',
+        action('Shake the cups', 3),
+      ]
     const show = g.phase === 'show' || g.end,
       hit = (d) => show && g.bid && (d === g.bid.f || d === 1),
       cup = (w) =>
@@ -477,6 +495,7 @@ const liar = {
     ]
   },
   hint() {
+    if (g.phase === 'wait') return { text: 'Shake the cups to begin.', from: '3' }
     if (g.phase === 'show') return { text: 'Shake the cups for the next round.', from: '3' }
     const bid = this.choose(0)
     if (!bid)

@@ -4,7 +4,7 @@ import { anySets, load } from './context.js'
 // Dice, dominoes, backgammon, cribbage, mahjong and the small sets.
 const kit = (files, names, more = {}) =>
   load(
-    files.map((f) => 'sets/' + f),
+    files.map((f) => (f.startsWith('app/') ? f : 'sets/' + f)),
     `{${names},use:(i,state={})=>{id=i;g=state;return g},state:()=>g}`,
     { performance, ...more },
     anySets + 'let id=0,g={};const finish=(won,why)=>{g.end=true;g.won=won;g.result=why};',
@@ -17,7 +17,7 @@ test('rolls and shuffles use the secure generator and are even', () => {
 })
 test('dice combinations score by the book', () => {
   const { farkleScore, yachtScore, chance } = kit(
-    ['dice/die', 'dice/luck', 'dice/combos'],
+    ['app/real', 'dice/die', 'dice/luck', 'dice/combos'],
     'farkleScore,yachtScore,chance',
   )
   assert.equal(farkleScore([1, 1, 1]), 1000)
@@ -87,7 +87,7 @@ test('backgammon enters from the bar first and uses as many dice as it can', () 
 })
 test('backgammon rolls a double one time in six and plays it four times', () => {
   const { roll } = kit(
-      ['backgammon/table', 'backgammon/backgammon'],
+      ['app/real', 'backgammon/table', 'backgammon/backgammon'],
       'roll:()=>{g={};rollDice();return g}',
     ),
     seen = {}
@@ -265,7 +265,7 @@ test('trains and chicken feet keep every tile and always come to an end', () => 
 
 test('the games of short rounds rank their rolls by the book', () => {
   const { pokerHand, ceeloRank, mexicoRank, threesKeep, generalaScore } = kit(
-    ['dice/die', 'dice/luck', 'dice/combos', 'dice/rounds'],
+    ['app/real', 'dice/die', 'dice/luck', 'dice/combos', 'dice/rounds'],
     'pokerHand,ceeloRank,mexicoRank,threesKeep,generalaScore',
   )
   const rising = (list, rank) =>

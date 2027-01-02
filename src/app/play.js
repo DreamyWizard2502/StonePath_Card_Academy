@@ -32,7 +32,8 @@ function act(x, y) {
     before = position(),
     won = solitaire && canFinish()
   engine()('play', x, y)
-  if (g.rolled) undo = []
+  // Nobody takes back a roll. Only your own, if you tapped the wrong number.
+  if (g.rolled && g.rolled !== 'typed') undo = []
   else if (position() !== before) {
     undo.push(before)
     if (undo.length > 200) undo.shift()

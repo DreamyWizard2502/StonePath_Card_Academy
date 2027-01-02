@@ -164,6 +164,7 @@ Every side is fair|Each number is equally likely on every roll. The die does not
 Two dice together|With two dice you usually add them. Middle totals such as 7 come up a lot. Very low and very high totals are rare.|Common: 3 4 / Rare: 6 6
 Words you will hear|A throw or roll is one toss. A turn may have several rolls. To set aside means to keep a die and not roll it again. To bank means to make your points safe.|Set aside: *5 *5 / Roll again: ? ? ?
 Tip: roll well|At home, shake the dice in your hands or a cup and let them tumble onto something soft, like a towel. If a die lands tilted or falls off the table, roll that one again.|? ? ?
+Tip: use your own dice|Have real dice at home? Switch to “My own dice” under any dice game. Press Roll, throw your dice and tap what they show.|*6 *3
 Tip: know your chances|One particular number comes up on one die 1 time in 6. With two dice, at least one shows it about 1 time in 3. With four dice, it is a bit better than half the time.|One die: ? / [17 in 100] / Four dice: ? ? ? ? / [52 in 100]
 Tip: decide first|Choose when you will stop before you start rolling. It is much easier to be sensible before the good luck begins.|6 5 4 6 / [Plan: stop at 20]
 About these dice|The dice here use your device's secure random numbers. Nobody can predict them, and your rival rolls with the very same dice as you.|3 6

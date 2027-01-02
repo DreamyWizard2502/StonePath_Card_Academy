@@ -259,3 +259,75 @@
   font: 30px Georgia;
   color: #edc482;
 }
+/* One of two: which rival, whose dice. */
+.either {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.actions .either button {
+  flex: 1;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.actions .either [aria-pressed='true'] {
+  background: var(--pine);
+  color: #fff;
+}
+/* Where you tap in what your real dice show (real.js). */
+#pad {
+  display: block;
+  margin-top: 18px;
+}
+#pad > .primary {
+  width: 100%;
+}
+.slots,
+.faces {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.faces {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 62px));
+}
+.face,
+.face:hover {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid #cdbf9f;
+  border-radius: 20%;
+  background: linear-gradient(135deg, #fffef8, #efe3c8);
+  color: #1d2b33;
+  position: relative;
+}
+.face svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  stroke: none;
+}
+/* Poker dice have letters. They stand below the side of an ordinary die. */
+#pad small {
+  position: absolute;
+  inset: 100% 0 auto;
+  font: bold 14px/20px Georgia;
+  color: var(--brass);
+}
+:is(.slots, .faces):has(small) {
+  margin-bottom: 32px;
+}
+.slots .face {
+  width: 42px;
+}
+.slots .face:disabled {
+  border: 2px dashed var(--muted);
+  background: none;
+}

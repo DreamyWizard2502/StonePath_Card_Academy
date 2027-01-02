@@ -477,7 +477,7 @@ test('mancala drops one stone at a time and never clears the board for you', asy
 
 test('mancala has a normal and an impossible rival', async ({ page }) => {
   await open(page, 500)
-  const choice = (name) => page.locator('.rivals').getByRole('button', { name })
+  const choice = (name) => page.locator('.either').getByRole('button', { name })
   await expect(choice('Normal')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.aside h2')).toHaveText('Your turn')
   // The impossible rival starts. Its first move ends in its store, so it goes again.
@@ -553,6 +553,82 @@ test('night mode follows the phone until you choose, and stays readable', async 
   await page.reload()
   expect(await night()).toBe(false)
   await expect(button).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('your own dice decide every roll in the dice and backgammon games', async ({ page }) => {
+  test.setTimeout(90000)
+  await open(page, 200)
+  const pad = page.locator('#pad'),
+    face = (n) => pad.locator('.faces').getByRole('button', { name: new RegExp('^' + n) })
+  await page.getByRole('button', { name: 'My own dice' }).click()
+  await page.getByRole('button', { name: 'Roll', exact: true }).click()
+  await face(5).click()
+  expect(await page.evaluate(() => [g.die, g.pot, g.turn])).toEqual([5, 5, 0])
+  // A wrong tap can be undone, and a pad that is closed rolls nothing.
+  await page.getByRole('button', { name: 'Undo' }).click()
+  expect(await page.evaluate(() => g.pot)).toBe(0)
+  await page.getByRole('button', { name: 'Roll', exact: true }).click()
+  await page.locator('#modal').getByRole('button', { name: 'Close' }).click()
+  expect(await page.evaluate(() => [g.pot, g.die])).toEqual([0, 0])
+  await page.getByRole('button', { name: 'Roll', exact: true }).click()
+  await page.getByRole('button', { name: 'Roll for me' }).click()
+  expect(await page.evaluate(() => g.die)).toBeGreaterThan(0)
+  // Every game asks for the right dice and uses exactly those. Play on by following the hints.
+  const wrong = await page.evaluate(async () => {
+    const wrong = [],
+      ids = [...sets.dice.ids, ...sets.backgammon.ids],
+      loaded = (i) =>
+        new Promise((done) => {
+          enter(i)
+          const look = () =>
+            id === i && typeof g === 'object' && g ? done() : setTimeout(look, 20)
+          look()
+        })
+    for (const i of ids) {
+      await loaded(i)
+      fresh()
+      let asked = 0
+      if (catalog[i].set === 'backgammon') {
+        clearTimeout(turn)
+        Object.assign(g, { turn: 0, phase: 'roll', dice: [], auto: 0, plan: undefined })
+        paint()
+        clearTimeout(turn)
+        document.querySelector('.actions .primary').click()
+        for (const v of [4, 2]) document.querySelectorAll('#pad .faces button')[v - 1].click()
+        document.querySelector('#pad > .primary').click()
+        if (pop.open || g.shown.join() !== '4,2') wrong.push(catalog[i].name + ' ' + g.shown)
+        continue
+      }
+      for (let k = 0; k < 150 && asked < 5 && !g.end; k++) {
+        clearTimeout(turn)
+        if (g.auto) {
+          engine()('step')
+          paint()
+          continue
+        }
+        const h = help().hint(),
+          key = [h.from].flat()[0],
+          el = spot(key),
+          said = /^Roll (\d) /.exec(el.textContent)?.[1]
+        ;(el.matches('[onclick]') ? el : el.querySelector('.land, [onclick]')).click()
+        if (h.to && g.sel?.length) spot(h.to)?.querySelector('.land, [onclick]')?.click()
+        if (!pop.open) continue
+        asked++
+        if (said && +said !== realDice.pad.n)
+          wrong.push(`${catalog[i].name} says ${said} dice and asks for ${realDice.pad.n}`)
+        const typed = arr(realDice.pad.n).map((n) => ((n * 5 + asked * 3) % 6) + 1)
+        typed.forEach((v) => document.querySelectorAll('#pad .faces button')[v - 1].click())
+        if (pop.open) document.querySelector('#pad > .primary').click()
+        // Kept dice and sorted cups aside, all of them have to be on the table now.
+        const table = JSON.stringify([g.die, g.dice, g.pair, g.hands, g.kept, g.found])
+        if (pop.open || realDice.given.length || !typed.every((v) => table.includes(v) || g.found))
+          wrong.push(`${catalog[i].name}: ${typed} became ${table}`)
+      }
+      if (asked < 2) wrong.push(`${catalog[i].name} asked only ${asked} times`)
+    }
+    return wrong
+  })
+  expect(wrong).toEqual([])
 })
 
 test('the picture on every card matches its corner', async ({ page }) => {

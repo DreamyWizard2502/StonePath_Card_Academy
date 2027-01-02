@@ -251,22 +251,3 @@
     height: 15vw;
   }
 }
-/* Choose between two rivals. */
-.rivals {
-  display: flex;
-  flex: 1 1 100%;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--soft);
-}
-.actions .rivals button {
-  flex: 1;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-.actions .rivals [aria-pressed='true'] {
-  background: var(--pine);
-  color: #fff;
-}

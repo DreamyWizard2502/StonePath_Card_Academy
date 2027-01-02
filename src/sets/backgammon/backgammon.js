@@ -112,8 +112,8 @@ function bestTurn(s, w, dice) {
   return top
 }
 function rollDice() {
-  const a = below(6) + 1,
-    b = below(6) + 1
+  const a = realDice.next(),
+    b = realDice.next()
   g.rolled = true
   g.shown = [a, b]
   g.dice = a === b ? [a, a, a, a] : [a, b]
@@ -171,8 +171,9 @@ function afterMove(w) {
   }
   return 'move'
 }
-// Every roll is counted, so that anybody can check the dice. w is 0 for you and 1 for the rival.
+// Every roll by the site is counted, so that anybody can check the dice. w is 0 for you and 1 for the rival.
 function countRoll(w) {
+  if (realDice.trial != null || realDice.typing) return
   const { n, doubles, faces } = (data.dice.backgammon ??= {
       n: [0, 0],
       doubles: [0, 0],
@@ -337,17 +338,19 @@ function backgammon(mode, x, y) {
     }
   } else if (mode === 'play') {
     g.msg = ''
-    if (x === -1) {
-      rollDice()
-      countRoll(0)
-      g.phase = 'move'
-      g.log = ''
-      if (!legal(here(), 0, g.dice).length) {
-        g.dice = []
-        g.phase = 'done'
-        g.log = 'Nothing can move with this roll.'
-      }
-    } else if (x < -10) {
+    if (x === -1)
+      realDice.play(x, () => {
+        rollDice()
+        countRoll(0)
+        g.phase = 'move'
+        g.log = ''
+        if (!legal(here(), 0, g.dice).length) {
+          g.dice = []
+          g.phase = 'done'
+          g.log = 'Nothing can move with this roll.'
+        }
+      })
+    else if (x < -10) {
       takeDouble(-10 - x)
       g.phase = afterMove(0)
       g.log = g.phase === 'done' ? 'That double cannot be played.' : ''
@@ -443,7 +446,7 @@ function backgammon(mode, x, y) {
                       : `Tap or drag a cream checker. ${toPlay()}`,
               done: 'Undo if you want to change it, or pass the dice.',
             }[g.phase]),
-      g.turn
+      (g.turn
         ? ''
         : g.phase === 'roll'
           ? action('Roll', -1)
@@ -453,7 +456,7 @@ function backgammon(mode, x, y) {
               ? arr(6)
                   .map((i) => action(`${i + 1} and ${i + 1}`, -11 - i, 'outline'))
                   .join('')
-              : '',
+              : '') + realDice.choice(),
     ]
   }
 }

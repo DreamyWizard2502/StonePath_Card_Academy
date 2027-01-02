@@ -106,6 +106,7 @@ Count a move|Subtract the die from the point you stand on. Tap the point this ch
 Words you will hear|A blot is a checker alone. To make a point is to put two together. The pip count is how many steps you still need in all. To bear off is to take checkers off at the end.|board w9 w6x2 *9 *6
 Every game|The same board, checkers and dice give you dozens of games. The starting places and one or two rules change, and it feels brand new.|board w24x2 w13x5 w8x3 w6x5
 Tip: learn the pairs|After a few games you will know what to do with a 3 and 1, a 4 and 2 or a 6 and 1 at once. They all let you put two checkers together.|board w8x2 w6x4 w5x2 d3 d1 *5
+Tip: use your own dice|Have real dice at home? Switch to “My own dice” next to the board. Press Roll, throw them and tap what they show.|board w8x2 w6x4 w5x2 d5 d2
 Tip: count the shots|A blot one to six points away can be hit with a single die. That happens at least 11 times in 36. Further than that, both dice have to work together.|board w12 b8 *12
 Tip: ahead or behind?|Check who is ahead. If you are, run home and avoid fights. If you are behind, stay back, block and wait for a chance to hit.|board w7x3 w6x4 b12x4 b8x3
 `,diagram:bgDiagram});

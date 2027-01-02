@@ -26,7 +26,7 @@ The browser tests use port 4188. Set `PORT` to run two parts of the suite side b
 
 ## Performance
 
-The build sums gzip sizes of individual assets and stops above 25,000 bytes for the first visit or 310,000 bytes for all pages, scripts and styles. Sound has its own limit of 150,000 bytes and pictures have 350,000, because both load only when needed. It also stops if a page names a file that is missing. A set costs a visitor nothing until they open it. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
+The build sums gzip sizes of individual assets and stops above 25,000 bytes for the first visit or 320,000 bytes for all pages, scripts and styles. Sound has its own limit of 150,000 bytes and pictures have 350,000, because both load only when needed. It also stops if a page names a file that is missing. A set costs a visitor nothing until they open it. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
 
 | Measurement                     | Original app | 30 card games | 73 games |
 | ------------------------------- | -----------: | ------------: | -------: |
