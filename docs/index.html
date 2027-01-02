@@ -8,7 +8,17 @@
     name="description"
     content="Learn and play the games you can make with things at home: cards, dominoes, dice, marbles, mahjong, a chessboard, pen and paper and more."
   /><link rel="icon" href="icon.svg" /><title>Stonepath Card Academy</title
-  ><link rel="stylesheet" href="app/first.css?v=40b7e9873b" /><body>
+  ><link rel="stylesheet" href="app/first.css?v=4531460778" /><script>
+    // Before anything is drawn, or the page would flash white. feedback.js has the button.
+    try {
+      const night = localStorage.getItem('stonepath.night')
+      document.documentElement.classList.toggle(
+        'night',
+        night ? night === 'on' : matchMedia('(prefers-color-scheme: dark)').matches,
+      )
+    } catch {}
+  </script>
+  <body>
     <header>
       <div class="wrap bar">
         <button class="brand" onclick="library()">
@@ -29,7 +39,7 @@
     </div>
     <main class="wrap" id="app"></main>
     <dialog id="modal"></dialog>
-    <script src="app/first.js?v=40b7e9873b"></script><script>
+    <script src="app/first.js?v=4531460778"></script><script>
       start()
     </script>
   </body>

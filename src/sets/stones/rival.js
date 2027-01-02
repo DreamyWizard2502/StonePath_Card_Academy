@@ -21,7 +21,7 @@
       mind.postMessage({
         key: count,
         pits: [...stones.slice(7, 13), ...stones.slice(0, 6)],
-        ms: 6000,
+        ms: 12000,
       })
     } catch {
       asked.lost = true
@@ -45,7 +45,7 @@
       if (asked.s !== g.s) ponder()
       if (asked.m) return asked.m
       // No worker, or a very slow one: look ahead here instead.
-      if (asked.lost || performance.now() - asked.since > 15000)
+      if (asked.lost || performance.now() - asked.since > 20000)
         return think(g.s, { ms: 700, depth: 30 })
     },
     buttons: () =>

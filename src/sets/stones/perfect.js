@@ -229,7 +229,7 @@ function study(a, ms) {
     start = Uint8Array.from(a),
     after = new Uint8Array(13)
   let list = [0, 1, 2, 3, 4, 5].filter((i) => a[i]).map((i) => ({ i, v: 0 })),
-    certain = false
+    certain = list.length < 2
   stop = performance.now() + ms
   late = false
   nodes = 0
