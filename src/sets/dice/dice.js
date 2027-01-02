@@ -16,8 +16,24 @@ const diceGames = {
   213: mexico,
 }
 function dice(mode, x, y) {
-  if (mode === 'play') g.msg = ''
-  return diceGames[id][mode](x, y)
+  const game = diceGames[id]
+  if (mode === 'view') {
+    const view = game.view()
+    view[3] += realDice.choice()
+    return view
+  }
+  if (mode !== 'play') return game[mode](x, y)
+  g.msg = ''
+  realDice.play(x, () => game.play(x, y), {
+    // Under the other cups the site rolls.
+    most: () => (id === 206 ? g.cups[0] : 6),
+    names: id === 207 && ['9', '10', 'J', 'Q', 'K', 'A'],
+  })
 }
 const diceHint = () => (g.auto || g.end ? null : diceGames[id].hint())
-sets.dice.help = { hint: diceHint, coach: () => diceHint()?.text }
+sets.dice.help = {
+  hint: diceHint,
+  coach: () => diceHint()?.text,
+  // Liar's Dice rolls before you can say whose dice you want.
+  redeal: () => id === 206 && !g.bid,
+}

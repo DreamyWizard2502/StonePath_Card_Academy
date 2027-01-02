@@ -29,6 +29,26 @@
     bar.append(button)
   }
 
+  // --- Night. The page starts with the phone's own choice (index.html). The classics are always dark.
+  const look = document.documentElement.classList,
+    dusk = () =>
+      (document.querySelector('[name=theme-color]').content = look.contains('night')
+        ? '#0f1714'
+        : '#154c40')
+  if (document.querySelector('.bar')) {
+    dusk()
+    toggle(
+      'night',
+      'Night mode',
+      '<path d="M20 14.500A8.500 8.500 0 1 1 10.500 4a7 7 0 0 0 9.500 10.500Z"/>',
+      look.contains('night'),
+      (on) => {
+        look.toggle('night', on)
+        dusk()
+      },
+    )
+  }
+
   // --- Touch. Only your own moves are felt, so note when a finger was last on the page.
   let touched = -1e4,
     tapped = -1e4

@@ -20,13 +20,13 @@ The test shortens the computer delay and finishes active animations before aimin
 
 [Feel tests](../tests/browser/feel.spec.js) drag cards with a mouse and with touch, reject a bad drop, undo whole moves, double tap, wait out the quiet minute on a fake clock and follow the hints in the card games. They also drag pieces at six of the board, tile and marble tables. Additional cases cover search, keyboard bookmarks, guided Blackjack, undo, the four labs, sound preferences and reduced motion.
 
-[Rule tests](../tests/rules/) isolate the original browser scripts in fresh Node contexts. The chess and checkers move generators must reproduce published position counts. Other cases cover scoring, conserved stones and coins, solvable puzzles and tile layouts, and whether each practice move on a lesson board is legal. Add a regression case with an explicit position whenever changing a rule.
+[Rule tests](../tests/rules/) isolate the original browser scripts in fresh Node contexts. The chess and checkers move generators must reproduce published position counts. The impossible mancala rival must agree with the table's rules, with a full search of small endings and with the solver, and may never lose when it starts. Other cases cover scoring, conserved stones and coins, solvable puzzles and tile layouts, and whether each practice move on a lesson board is legal. Add a regression case with an explicit position whenever changing a rule.
 
 The browser tests use port 4188. Set `PORT` to run two parts of the suite side by side.
 
 ## Performance
 
-The build sums gzip sizes of individual assets and stops above 25,000 bytes for the first visit or 290,000 bytes for all pages, scripts and styles. Sound has its own limit of 150,000 bytes and pictures have 350,000, because both load only when needed. It also stops if a page names a file that is missing. A set costs a visitor nothing until they open it. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
+The build sums gzip sizes of individual assets and stops above 25,000 bytes for the first visit or 320,000 bytes for all pages, scripts and styles. Sound has its own limit of 150,000 bytes and pictures have 350,000, because both load only when needed. It also stops if a page names a file that is missing. A set costs a visitor nothing until they open it. These are file sizes. HTTP headers, browser caches and server compression affect transfer sizes.
 
 | Measurement                     | Original app | 30 card games | 73 games |
 | ------------------------------- | -----------: | ------------: | -------: |

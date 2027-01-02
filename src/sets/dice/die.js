@@ -1,6 +1,6 @@
 // One die on the table. look can hold fresh (just thrown), held, used, theirs or cup (hidden).
 const words6 = ['', 'one', 'two', 'three', 'four', 'five', 'six'],
-  roll = () => below(6) + 1,
+  roll = () => realDice.next(),
   rollMany = (n) => arr(n).map(roll)
 function die(n, look = '', tap = '', name = '') {
   const tag = tap ? 'button' : 'span',

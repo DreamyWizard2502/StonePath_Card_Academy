@@ -5,7 +5,7 @@ addSet('stones', {
   categories: ['Sowing', 'Taking', 'Lines'],
   featured: [500, 'Pick up a pit, drop the stones one by one, and count your way to more.'],
   shared: ['app/pieces.css', 'style.css', 'app/duel', 'stones', 'sow'],
-  scripts: () => [],
+  scripts: (i) => (i === 500 ? ['rival'] : []),
   engine: () => duel,
   drag: true,
   games: [

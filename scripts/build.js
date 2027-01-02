@@ -89,7 +89,7 @@ for (const name of [...files, 'app/first.js', 'app/first.css']) {
 }
 console.log('Gzip bytes (individual files)', { initial, all, sound, images })
 await writeFile(join(out, 'version.txt'), version)
-const budget = { initial: 25000, all: 290000, sound: 150000, images: 350000 },
+const budget = { initial: 25000, all: 320000, sound: 150000, images: 350000 },
   used = { initial, all, sound, images }
 if (Object.keys(budget).some((k) => used[k] > budget[k]))
   throw new Error('Exceeded static asset budget')

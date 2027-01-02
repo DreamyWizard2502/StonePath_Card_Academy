@@ -17,6 +17,7 @@
   background: #154c40;
   color: #fff4cd;
 }
+#night path:last-child,
 #audio[aria-pressed='true'] path:last-child,
 #vibration[aria-pressed='true'] path:last-child,
 #audio[aria-pressed='false'] path:nth-child(2) {
@@ -352,14 +353,14 @@
   flex: 1;
   height: 5px;
   border-radius: 4px;
-  background: #dcd7c6;
+  background: var(--border);
 }
 .dots i.on {
-  background: #154c40;
+  background: var(--mark);
 }
 .aside .say {
   font-size: 18px;
-  color: #33463f;
+  color: var(--ink);
   min-height: 5.6em;
 }
 .aside .actions + .actions {
@@ -367,7 +368,7 @@
 }
 .quiet button {
   font-size: 13px;
-  color: #636960;
+  color: var(--muted);
   border-color: transparent;
   background: none;
 }
